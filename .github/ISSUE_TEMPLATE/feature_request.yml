@@ -1,0 +1,13 @@
+name: Feature request
+about: An idea to improve school life with Pronote+
+title: "[Idea] "
+labels: enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: What school-life problem does this solve?}
+    validations: {required: true}
+  - type: textarea
+    id: proposal
+    attributes: {label: What do you propose?}
+    validations: {required: true}
