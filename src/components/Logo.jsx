@@ -11,17 +11,17 @@ export function Logo({ size = 32, withText = true }) {
         style={{ flexShrink: 0, borderRadius: size * 0.22 }}
       >
         
-        <rect width="100" height="100" rx="22" fill="#111827" />
+        <rect width="100" height="100" rx="22" fill="#007AFF" />
         <text
           x="43"
           y="68"
           textAnchor="middle"
-          fontFamily="Bricolage Grotesque, system-ui, sans-serif"
+          fontFamily="system-ui, -apple-system, sans-serif"
           fontSize="54"
           fontWeight="800"
-          fill="#F5F1E6"
+          fill="#FFFFFF"
         >P</text>
-        <circle cx="74" cy="30" r="9" fill="#FFD640" />
+        <circle cx="74" cy="30" r="9" fill="#FFFFFF" />
       </svg>
       {withText && (
         <span style={{ fontSize: 'var(--font-size-20)', fontWeight: 'var(--font-weight-semi-bold)' }}>

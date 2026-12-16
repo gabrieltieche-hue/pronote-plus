@@ -1,116 +1,116 @@
-# Pronote+ — Refonte UI/UX (16/12/2026)
+# Pronote+ — Design V2 Apple (16/12/2026)
 
-## Direction : « carnet d'école »
+## Verdict V1 et direction V2
 
-Pronote+ est un outil quotidien d'élève, pas un dashboard SaaS ni une landing
-marketing. La refonte part donc du cahier : **papier crème, encre bleu stylo,
-surligneur jaune réservé à aujourd'hui et à l'urgent, marge rouge** (le filet
-rouge à gauche de la sidebar et du bloc « Aujourd'hui »). Un élève doit lire
-son prochain cours, ses devoirs urgents et ses dernières notes en 3 secondes.
+La V1 « carnet d'école » (papier crème, encre, surligneur jaune) a été
+**rejetée par Gabriel** : « UI moyenne, je suis pas fan des couleurs, de la
+DA pas ouf. Parfois trop de texte. Use apple design please. » Le skill
+apple-design nomme d'ailleurs ce piège : le template « warm cream + serif +
+terracotta ».
 
-Ce qui a été supprimé parce que c'était du remplissage : les cartes héros en
-tête de chaque page, les 4 cartes de stats identiques, les textes méta qui
-décrivent la page (« La page distingue clairement… »), les « Raccourcis »
-du dashboard, les emojis (👋 🎒), le dégradé doré sur les titres, les halos
-radiaux, le faux mockup de la landing.
+**V2 : une app iOS/iPadOS native dans le navigateur.** Fonds système,
+listes groupées, large titles, un seul accent bleu, glass uniquement sur la
+couche flottante, texte coupé d'environ un tiers. Familiarité plateforme
+d'abord ; l'identité vit dans le contenu, pas dans des contrôles réinventés
+(`design-principles.md`, principes Familiarity / Simplicity / Craft).
 
-## Système
+**Signature unique** : la courbe de moyenne vivante façon Santé
+(`charts.md`, `charting-data.md`) — tout le reste est calme.
 
-- **Tokens** (`src/index.css`, variables) : papier `#F9F6EE`, surface
-  `#FFFDF7`, encre texte `#161D2A`, bleu stylo `#1D4EC8` (clair) /
-  `#82A8FF` (sombre), surligneur `#FFD640`, encre sidebar `#111827`.
-  Thème sombre : bleu nuit `#0C1019`, jamais noir pur.
-- **Typo** : Bricolage Grotesque (titres, chiffres héros) + Instrument Sans
-  (texte). Chiffres tabulaires partout où on compare (notes, heures).
-- **Composants** (`src/refonte.css`, chargé après `index.css`) : sidebar
-  encre avec marqueur surligneur sur l'écran actif, header en une ligne
-  (salut + date, pas une carte), en-têtes de page secs, stats en bandeau
-  de chiffres séparés par des filets, fenêtres papier à bord fin, boutons
-  bleu stylo, cases devoirs 28px avec cible tactile 44px, tabbar mobile
-  encre flottante, rail d'icônes en tablette (921–1180px, cas Lenovo Tab).
-- **Accessibilité** : contrastes AA visés sur texte courant, focus visibles
-  bleu stylo, cibles ≥ 44px, `prefers-reduced-motion` et préférence
-  « réduire les animations » respectés, hiérarchie h1/h2 par écran.
-- **Mouvement** : une seule entrée sobre (fondu + 6px), transitions
-  d'état courtes. Pas d'animation décorative.
+## Tokens (light / dark, contrastes calculés)
 
-## Décisions UX par écran
+Valeurs sémantiques Apple (`color.md › Specifications`), hex du skill
+apple-design (`references/tokens.md`, source classée, pas les valeurs
+publiées par Apple). Contrastes WCAG calculés, tous ≥ 4,5:1
+(`accessibility.md › Vision` : 4,5:1 jusqu'à 17 pt, 3:1 au-delà ; on tient
+4,5:1 partout).
 
-- **Accueil** : aujourd'hui d'abord. Bloc encre « Aujourd'hui » avec le
-  prochain cours en très gros (heure, matière, prof, salle), timeline du
-  jour (passés atténués), bandeau surligneur uniquement s'il y a du vrai
-  urgent (devoir pour demain, message non lu, cours annulé). Puis
-  dernières notes + cahier de texte. Plus de raccourcis de remplissage.
-- **Notes** : une seule synthèse (moyenne, classe, écart), matières
-  lisibles, détail et simulateur conservés. Fini la synthèse en double.
-- **Devoirs** : retard / aujourd'hui / demain d'abord, cochage évident.
-- **Emploi du temps** : semaine complète, aujourd'hui surligné, ligne
-  « maintenant » rouge, navigation semaine claire.
-- **Messagerie** : non-lus visibles, bulles encre/bleu, compositeur net.
-- **Vie scolaire** : faits, sans dramatisation.
-- **Réglages** : groupes clairs, toggles libellés simplement.
-- **Landing** : produit réel — capture réelle de l'app, titre concret avec
-  un mot surligné, points numérotés éditoriaux, aucune fonction inventée.
-- **Login** : panneau encre + formulaire net, Élève/Parent en icônes SVG,
-  aide URL, erreurs `role=alert`, démo en secondaire.
+| Rôle | Light | Dark | Contraste |
+| --- | --- | --- | --- |
+| Fond groupé | `#F2F2F7` | `#000000` | — |
+| Cellule / carte | `#FFFFFF` | `#1C1C1E` | — |
+| Label | `#000000` | `#FFFFFF` | 21,0 / 17,0 sur cellule |
+| Label secondaire | `#636366` | `#AEAEB2` | 5,99 / 7,69 sur cellule |
+| Accent texte | `#0062CE` | `#3F9EFF` | 5,77 / 6,11 sur cellule |
+| Accent rempli (bouton) | `#0071EC` | `#0974DF` | blanc dessus : 4,59 / 4,59 |
+| Vert / rouge / orange | `#18763C` / `#C82018` / `#B06000` | `#30D158` / `#FF6961` / `#FF9F0A` | ≥ 4,65 / ≥ 6,03 sur cellule |
 
-## Skills design appliqués (synthèse)
+- **Typo système** (`typography.md › Using system fonts` : ne pas embarquer
+  de police système) : `-apple-system, BlinkMacSystemFont, "SF Pro Text",
+  "Segoe UI", Roboto…`. Plus aucune police Google chargée. Large title
+  34, Title 28/22/20, Body 15–17, Footnote 13, Caption 11 minimum
+  (`typography.md › Ensuring legibility`). Chiffres tabulaires pour
+  notes et heures.
+- **Rayons** 10/14/20/24, marges 16–20 (suggestion du skill, Apple ne
+  publie pas d'échelle).
+- **Motion** 0,15–0,3 s, `cubic-bezier(0.32, 0.72, 0, 1)` ;
+  `prefers-reduced-motion`, `prefers-reduced-transparency` et
+  `prefers-contrast` respectés (`accessibility.md`, `materials.md`).
 
-Pris : *no-slop-design* (chaque choix doit être décidé, pas subi ;
-registre R2 composé pour l'app, R1 utilitaire dans les écrans de travail),
-*frontend-design* + *taste-skill* (ancre visuelle unique : le carnet ;
-typographie porteuse d'identité), *impeccable* (hiérarchie, densité,
-scanabilité), *ui-ux-pro-max* (cibles tactiles, états, accessibilité),
-*one_shot_visual_delivery_gate* + *target_device_startup_gate* (captures
-inspectées aux 3 viewports dont tablette 1180×820, itération avant
-livraison), *webapp-testing* (parcours vérifiés au navigateur),
-*apex -axv* (analyse → plan → exécution → review adversariale → preuve
-runtime).
-Rejetés pour ce produit : *liquid-glass* (glassmorphism gratuit sur un
-outil scolaire quotidien = slop), *motionsites-web-builder* et
-*scrolltide-ai-studio* (motion marketing/scroll-telling inadaptés à une
-app qu'on ouvre 10 fois par jour ; seule la sobriété de leurs transitions
-d'état est gardée).
+## Décisions par convention HIG
+
+- **Navigation** : tab bar flottante translucide sur mobile, labels d'un
+  mot, jamais cachée (`tab-bars.md › Best practices`) ; sidebar matériau
+  translucide en tablette/desktop, rail d'icônes 921–1180 px pour la
+  Lenovo Tab (`sidebars.md`, `designing-for-ipados.md`). Limite honnête :
+  6 onglets mobiles (Accueil, Notes, EDT, Devoirs, Vie sco, Messages),
+  au-dessus du « few tabs » HIG — les fusionner changerait l'IA produit,
+  à trancher par Gabriel.
+- **Glass** : tab bar, sidebar et bannière démo uniquement, jamais dans le
+  contenu (`materials.md › Liquid Glass`). Le kit WebGL liquid-glass n'est
+  pas installé : il exige React 19 + Tailwind 4, la stack est React 18 +
+  Tailwind 3, et la performance tablette prime.
+- **Listes groupées** inset, séparateurs hairline, chevrons
+  (`lists-and-tables.md`) pour réglages, devoirs, messages, vie scolaire.
+- **Boutons** filled / tinted / plain, un prominent par vue
+  (`buttons.md › Style`) ; **segmented controls** pour les filtres
+  (`segmented-controls.md`) ; **search field** gris arrondi
+  (`search-fields.md`) ; **switch** iOS vert (`toggles.md`).
+- **Dark mode** complet, défaut = système (`dark-mode.md › Best
+  practices`), réglage Système/Sombre/Clair conservé dans Paramètres.
+- **Écriture** (`writing.md`) : labels qui disent ce qui se passe, pas de
+  remplissage, erreurs = quoi + comment réparer, vide = prochaine action.
+
+## Moins de texte (mesuré, mots visibles desktop, démo)
+
+| Écran | V1 | V2 | Δ |
+| --- | ---: | ---: | ---: |
+| Landing | 376 | 67 | −82 % |
+| Login | ~220 | 69 | −69 % |
+| Accueil | 447 | 270 | −40 % |
+| Notes | 548 | 408 | −26 % |
+| Devoirs | 260 | 231 | −11 % |
+| Emploi du temps | 335 | 295 | −12 % |
+| Messages | 209 | 198 | −5 % |
+| Vie scolaire | 83 | 61 | −27 % |
+| Recherche | 101 | 53 | −48 % |
+| Paramètres | 181 | 103 | −43 % |
+| **Total** | **2 760** | **1 755** | **−36 %** |
+
+Les écrans de données (notes, EDT, messages) bougent peu en mots parce
+que l'essentiel y est de la donnée, pas du texte d'interface ; le détail
+long passe en divulgation progressive (`<details>`).
+
+## Écrans
+
+- **Accueil** : large title, prochain cours façon widget, Demain, veille
+  de DS, charge, trous communs prototype étiqueté, dernières notes.
+- **Notes** : synthèse, courbe moyenne vivante (signature), impacts,
+  simulateur d'objectif, carte partageable noir/bleu/vert.
+- **Landing** : titre énorme, une phrase, deux boutons, capture réelle,
+  quatre bénéfices courts. Aucune fonction inventée.
+- **Login** : carte épurée, segmented Élève/Parent, limite ENT en une
+  ligne + aide repliable honnête.
+
+## Preuves
+
+Tests 49/49, build vert. Captures 10 écrans × desktop 1440 / tablette
+1180×820 / mobile 390, light + dark (dashboard, notes, landing),
+inspectées une par une. Le commit V2 poussé sur `main` déploie en
+production (Vercel) : ne livrer que du vert vérifié.
 
 ## À valider par Gabriel
 
-1. Le niveau visuel sur sa Lenovo Tab K11 (rail d'icônes tablette).
-2. La formulation du titre de la landing.
-3. L'intégration dans le repo principal puis le push GitHub — rien n'est
-   publié sans son feu vert sur le contenu exact.
-
-## Fonctions « que Pronote ne fera jamais » (16/12/2026)
-
-Réelles, branchées sur les données de l'élève (démo incluse) :
-- **Demain en 10 secondes** (accueil) : premier cours, à rendre, contrôles
-  repérés, annulations, affaires à prendre (suggestions déduites des
-  matières, étiquetées comme telles).
-- **Moyenne vivante** (Notes) : courbe recalculée note par note, impact
-  signé de chaque note en points, explication des baisses, simulateur
-  d'objectif inversé à curseur (« je veux 15 → il me faut combien ? »).
-  La courbe est une moyenne plate pondérée recalculée : elle peut différer
-  légèrement de la moyenne officielle Pronote, c'est écrit dans l'UI.
-- **Carte partageable** story 1080×1920 générée sur l'appareil (canvas) :
-  moyenne, évolution datée, courbe, lien démo. Aucune note détaillée,
-  aucun nom, aucune matière. Pas de faux QR.
-- **Jauge de charge** hebdomadaire au calcul transparent + **veille de DS**
-  (compte à rebours, Pomodoro 25 min) quand un contrôle est repéré ≤ 3 j.
-- **Recherche en langage élève** (« salle physique », « DS maths »,
-  « devoirs demain ») avec réponse directe calculée des données.
-- **Hors-ligne** : service worker coquille uniquement, jamais de données
-  élève en cache ; PWA installable.
-
-Prototype étiqueté comme tel : **trous communs** avec un pote fictif
-(Nino) en démo. Vrai partage = opt-in, consentement des deux, emploi du
-temps seulement, jamais de notes. Aucun classement entre élèves, jamais.
-
-## Hébergement préparé (pas déployé)
-
-Sessions serveur stateless (identifiants chiffrés AES-256-GCM dans le
-jeton, cookie HttpOnly + Bearer compatible, deviceUUID unique par élève) :
-un redémarrage ou un spin-down ne déconnecte plus personne. `render.yaml`
-prêt pour Render Free (secrets générés, aucun en dur) ; déploiement
-public uniquement après feu vert de Gabriel sur le service et le lien.
-Limites assumées et affichées : ENT non supportés nativement par Pawnote
-(dit dès la page de connexion), révocation serveur impossible avant
-expiration du jeton (7 j), token encore en localStorage côté client.
+1. Le niveau visuel sur sa Lenovo Tab K11 (rail tablette, glass).
+2. Les 6 onglets mobiles vs fusion HIG.
+3. La promo élèves seulement après sa validation design.

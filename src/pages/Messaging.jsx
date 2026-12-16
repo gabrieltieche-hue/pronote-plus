@@ -61,7 +61,7 @@ export default function Messaging() {
   async function handleRefresh() {
     await refetch()
     setLastSync(new Date().toISOString())
-    addToast({ type: 'success', title: 'Messagerie synchronisée' })
+    addToast({ type: 'success', title: 'À jour' })
   }
   useEffect(() => { if (discussions) setLastSync(new Date().toISOString()) }, [discussions])
 
@@ -83,14 +83,12 @@ export default function Messaging() {
 
       <PageHeader
         title="Messagerie"
-        description={!loading && !error
-          ? (unreadCount > 0
-            ? `${unreadCount} discussion${unreadCount > 1 ? 's' : ''} non lue${unreadCount > 1 ? 's' : ''} sur ${discussions.length}.`
-            : discussions.length > 0 ? 'Aucun message non lu.' : undefined)
+        description={!loading && !error && unreadCount > 0
+          ? `${unreadCount} non lu${unreadCount > 1 ? 's' : ''}`
           : undefined}
       />
 
-      {loading && <LoadingCenter message="Chargement de la messagerie..." />}
+      {loading && <LoadingCenter message="Chargement…" />}
 
       {error && !loading && (
         <Window>
@@ -116,7 +114,7 @@ export default function Messaging() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Rechercher une discussion"
+                  placeholder="Rechercher"
                   aria-label="Rechercher une discussion"
                 />
               </div>
@@ -126,10 +124,9 @@ export default function Messaging() {
                 <EmptyState
                   icon={null}
                   title={search ? 'Aucun résultat' : 'Aucune discussion'}
-                  description={search ? 'Aucune discussion ne correspond à cette recherche.' : 'Pronote ne renvoie aucune discussion.'}
                   action={search && (
                     <button type="button" className="edp-btn-ghost" onClick={() => setSearch('')}>
-                      Effacer la recherche
+                      Effacer
                     </button>
                   )}
                 />
@@ -160,11 +157,7 @@ export default function Messaging() {
               <>
                 <WindowHeader><h2><IconMail size={18} /> Conversation</h2></WindowHeader>
                 <WindowContent>
-                  <EmptyState
-                    icon={null}
-                    title="Aucune discussion ouverte"
-                    description="Choisis une discussion dans la liste pour la lire."
-                  />
+                  <EmptyState icon={null} title="Choisis une discussion" />
                 </WindowContent>
               </>
             )}
@@ -229,7 +222,7 @@ function DiscussionListItem({ discussion, active, onSelect, read }) {
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
             marginTop: 2,
           }}>
-            {discussion.preview || 'Aucun aperçu'}
+            {discussion.preview || ''}
           </div>
         </div>
         {isUnread && (
@@ -326,12 +319,12 @@ function DiscussionView({ discussion, onReplySent, onBack }) {
         </div>
       </WindowHeader>
       <WindowContent>
-        {loading && !messagesData && <LoadingCenter message="Chargement des messages..." />}
+        {loading && !messagesData && <LoadingCenter message="Chargement…" />}
         {error && !loading && <ErrorDisplay error={error} onRetry={refetch} />}
         {!error && messagesData && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 }}>
             {messages.length === 0 && (
-              <EmptyState icon={null} title="Aucun message" description="Cette discussion ne contient encore aucun message." />
+              <EmptyState icon={null} title="Aucun message" />
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {messages.map((m, i) => <MessageBubble key={m.id || i} message={m} />)}
@@ -348,7 +341,7 @@ function DiscussionView({ discussion, onReplySent, onBack }) {
                 aria-label="Ta réponse"
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder="Écris ta réponse…"
+                placeholder="Répondre…"
                 rows={2}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -374,9 +367,6 @@ function DiscussionView({ discussion, onReplySent, onBack }) {
                 <IconSend size={16} />
                 {sending ? 'Envoi…' : 'Envoyer'}
               </button>
-            </div>
-            <div style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'right' }}>
-              Ctrl + Entrée pour envoyer
             </div>
           </div>
         )}

@@ -4,8 +4,7 @@ import { login, COOKIE_SESSION } from '../services/api'
 import { useApp } from '../context/AppContext'
 import { Logo } from '../components/Logo'
 import {
-  IconEye, IconEyeOff, IconShield, IconCalendar, IconChart, IconMail,
-  IconUser, IconUsers, IconArrowLeft,
+  IconEye, IconEyeOff, IconShield, IconUser, IconUsers, IconArrowLeft,
 } from '../components/Icons'
 import { UrlHelpButton, UrlHelpPopover } from '../components/UrlHelp'
 
@@ -17,7 +16,7 @@ function pronoteUrlError(value) {
   try {
     parsed = new URL(value)
   } catch {
-    return "Cette adresse ne ressemble pas à une adresse Pronote directe (ex. https://monlycee.index-education.net/pronote)."
+    return "Adresse invalide. Colle l'adresse directe de ton Pronote, ex. https://monlycee.index-education.net/pronote"
   }
   const hostname = parsed.hostname.toLowerCase().replace(/\.$/, '')
   const allowedHost = hostname === 'index-education.net'
@@ -25,7 +24,7 @@ function pronoteUrlError(value) {
     || hostname === 'pronote.toutemonannee.com'
     || hostname.endsWith('.pronote.toutemonannee.com')
   if (parsed.protocol !== 'https:' || !allowedHost || (parsed.port && parsed.port !== '443')) {
-    return "Cette adresse ne ressemble pas à une adresse Pronote directe. Utilise l'adresse de ton établissement en https://…index-education.net/pronote ou https://…pronote.toutemonannee.com (les adresses d'ENT ne sont pas acceptées ici)."
+    return "Ce n'est pas une adresse Pronote directe. Utilise celle de ton établissement en https://…index-education.net/pronote ou https://…pronote.toutemonannee.com — les adresses d'ENT ne passent pas ici."
   }
   return ''
 }
@@ -67,7 +66,7 @@ export default function Login() {
     e.preventDefault()
     setError('')
     if (!url.trim() || !username.trim() || !password) {
-      setError('Tous les champs sont obligatoires.')
+      setError("Il manque un champ : remplis l'adresse, l'identifiant et le mot de passe.")
       return
     }
     const urlError = pronoteUrlError(url.trim())
@@ -103,7 +102,7 @@ export default function Login() {
             <Link
               to="/"
               aria-label="Pronote+ — retour à l’accueil"
-              style={{ textDecoration: 'none', color: '#F5F1E6', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
+              style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
             >
               <Logo size={34} withText={true} />
             </Link>
@@ -112,50 +111,8 @@ export default function Login() {
               <br />
               enfin <span style={{ color: 'rgb(var(--highlight))' }}>lisible</span>.
             </h1>
-            <p>
-              Connecte-toi avec tes identifiants Pronote habituels. Aucun compte Pronote+ à créer,
-              rien à installer.
-            </p>
+            <p>Tes identifiants habituels. Aucun compte à créer.</p>
           </div>
-
-          <div className="auth-points" style={{ gridTemplateColumns: '1fr' }}>
-            <FeaturePoint
-              icon={<IconChart size={20} />}
-              title="Moyennes et simulateur"
-              text="Tes moyennes par matière, coefficients compris — et la note qu’il te faut au prochain DS pour viser ton objectif."
-            />
-            <FeaturePoint
-              icon={<IconCalendar size={20} />}
-              title="Emploi du temps et devoirs"
-              text="Ta semaine de cours avec professeurs et salles, et le cahier de texte où tu coches ce qui est fait."
-            />
-            <FeaturePoint
-              icon={<IconMail size={20} />}
-              title="Messagerie et vie scolaire"
-              text="Tes discussions Pronote en lecture et en envoi, tes absences et retards au même endroit."
-            />
-          </div>
-
-          <p
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: 10,
-              margin: 'auto 0 0',
-              paddingTop: 8,
-              fontSize: 'var(--font-size-13)',
-              lineHeight: 1.55,
-              color: 'rgba(245, 241, 230, 0.72)',
-            }}
-          >
-            <span style={{ color: 'rgb(var(--highlight))', flexShrink: 0, marginTop: 1 }}>
-              <IconShield size={17} />
-            </span>
-            <span>
-              Outil libre et non officiel, non affilié à Index Éducation. Ton mot de passe est
-              chiffré en AES-256-GCM, jamais stocké en clair.
-            </span>
-          </p>
         </section>
 
         <div
@@ -175,7 +132,7 @@ export default function Login() {
             Connexion Pronote
           </h1>
           <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: '0 0 24px', lineHeight: 1.55 }}>
-            Avec ton compte élève ou parent, comme sur Pronote.
+            Compte élève ou parent.
           </p>
 
           <div className="auth-kind-grid" role="group" aria-label="Type de compte" style={{ marginBottom: 20 }}>
@@ -205,7 +162,7 @@ export default function Login() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <Field
               id="login-url"
-              label="URL de l’établissement"
+              label="Adresse Pronote"
               help={
                 <UrlHelpButton
                   onShow={(e) => setHelpAnchor(e.currentTarget.getBoundingClientRect())}
@@ -226,10 +183,17 @@ export default function Login() {
                 spellCheck={false}
               />
               <p style={{ margin: '8px 0 0', fontSize: 'var(--font-size-13)', lineHeight: 1.5, color: 'rgb(var(--text-color-alt))' }}>
-                Utilise l'adresse directe de ton Pronote (en <strong>index-education.net</strong> ou <strong>pronote.toutemonannee.com</strong>).
-                Si ton lycée passe par un ENT (MonLycée.net, Éclat, ENT régional…), la connexion
-                directe ne marche pas encore ici : essaie d'abord la démo, on travaille dessus.
+                Adresse directe uniquement (<strong>index-education.net</strong> ou <strong>pronote.toutemonannee.com</strong>).
               </p>
+              <details style={{ marginTop: 6, fontSize: 'var(--font-size-13)', lineHeight: 1.5, color: 'rgb(var(--text-color-alt))' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+                  Tu passes par un ENT ?
+                </summary>
+                <p style={{ margin: '0 0 4px' }}>
+                  MonLycée.net, Éclat, ENT régional… : la connexion directe ne marche pas encore
+                  ici. Essaie la démo, on travaille dessus.
+                </p>
+              </details>
             </Field>
 
             <Field id="login-username" label="Identifiant">
@@ -238,7 +202,7 @@ export default function Login() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Ton identifiant Pronote"
+                placeholder="Identifiant Pronote"
                 className="edp-input"
                 required
                 autoComplete="username"
@@ -253,7 +217,7 @@ export default function Login() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Ton mot de passe"
+                  placeholder="Mot de passe"
                   className="edp-input"
                   required
                   autoComplete="current-password"
@@ -295,7 +259,7 @@ export default function Login() {
                   updatePrefs({ rememberUrl: e.target.checked })
                 }}
               />
-              <span>Se souvenir de l’URL uniquement</span>
+              <span>Mémoriser l’adresse uniquement</span>
             </label>
 
             <button
@@ -304,7 +268,7 @@ export default function Login() {
               className="edp-btn"
               style={{ width: '100%', fontSize: 'var(--font-size-16)', padding: '13px 24px' }}
             >
-              {loading ? 'Connexion… (le serveur peut mettre ~1 min à se réveiller)' : 'Se connecter'}
+              {loading ? 'Connexion… (jusqu’à ~1 min si le serveur se réveille)' : 'Se connecter'}
             </button>
           </form>
 
@@ -320,10 +284,10 @@ export default function Login() {
             className="edp-btn-ghost"
             style={{ width: '100%', fontSize: 'var(--font-size-15)', padding: '12px 24px', cursor: 'pointer' }}
           >
-            Essayer la démo — sans compte
+            Essayer la démo
           </button>
           <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '10px 0 0', lineHeight: 1.5 }}>
-            Données fictives, aucun identifiant demandé, rien n’est envoyé à Pronote.
+            Sans compte, données fictives.
           </p>
 
           <p
@@ -341,8 +305,7 @@ export default function Login() {
               <IconShield size={15} />
             </span>
             <span>
-              Ton mot de passe est chiffré en AES-256-GCM côté serveur et n’est jamais stocké en
-              clair. Seule l’URL peut être mémorisée, si tu coches la case ci-dessus.
+              Mot de passe chiffré (AES-256-GCM), jamais en clair. Non affilié à Index Éducation.
             </span>
           </p>
 
@@ -372,18 +335,6 @@ export default function Login() {
           onClose={() => setHelpAnchor(null)}
         />
       )}
-    </div>
-  )
-}
-
-function FeaturePoint({ icon, title, text }) {
-  return (
-    <div className="auth-point" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-      <div style={{ flexShrink: 0, marginTop: 1 }}>{icon}</div>
-      <div style={{ minWidth: 0 }}>
-        <strong style={{ display: 'block', marginBottom: 3 }}>{title}</strong>
-        <span style={{ display: 'block' }}>{text}</span>
-      </div>
     </div>
   )
 }

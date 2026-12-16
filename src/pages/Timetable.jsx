@@ -15,7 +15,6 @@ import { formatDate, formatTime, formatTimeRange } from '../utils/format'
 import {
   formatWeekRange,
   getDayLabels,
-  getDayLabelsMini,
   getMondayOf,
   getWeekRange,
   groupLessonsByDay,
@@ -118,37 +117,37 @@ export default function Timetable() {
         {!loading && !error && (
         <div className="stat-cards-grid">
           <StatCard
-            label="Prochain cours"
+            label="Prochain"
             value={nextLesson ? nextLesson.subject : '—'}
             sublabel={nextLesson
               ? `${formatDate(nextLesson.start, { weekday: 'short', day: 'numeric', month: 'short' })} · ${formatTimeRange(nextLesson.start, nextLesson.end)}${nextLesson.classroom ? ` · ${nextLesson.classroom}` : ''}`
-              : 'Aucun cours à venir cette semaine'}
+              : 'Aucun cette semaine'}
             icon={<IconClock size={18} />}
           />
-          <StatCard label="Aujourd’hui" value={todayLessons.length} sublabel={todayLessons.length > 0 ? `cours ce ${formatDate(new Date().toISOString(), { weekday: 'long' })}` : 'Aucun cours aujourd’hui'} icon={<IconCalendar size={18} />} />
-          <StatCard label="Cours annulés" value={cancelledCount} sublabel={cancelledCount > 0 ? 'Sur la semaine affichée' : 'Aucune annulation'} icon={<IconAlert size={18} />} color={cancelledCount > 0 ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))'} />
-          <StatCard label="Volume semaine" value={`${totalHours.toFixed(1).replace('.', ',')} h`} sublabel={`${lessons.length} cours planifiés`} icon={<IconBook size={18} />} />
+          <StatCard label="Aujourd’hui" value={todayLessons.length} icon={<IconCalendar size={18} />} />
+          <StatCard label="Annulés" value={cancelledCount} icon={<IconAlert size={18} />} color={cancelledCount > 0 ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))'} />
+          <StatCard label="Heures" value={`${totalHours.toFixed(1).replace('.', ',')} h`} icon={<IconBook size={18} />} />
         </div>
         )}
       </PageHeader>
 
       <div className="toolbar-row">
         <button type="button" className="edp-btn-ghost" onClick={() => setWeekStart((value) => shiftWeek(value, -1))} aria-label="Afficher la semaine précédente">
-          <IconArrowLeft size={14} /> Semaine précédente
+          <IconArrowLeft size={14} /> Précédente
         </button>
         <button type="button" className="edp-btn" onClick={() => setWeekStart(getMondayOf(new Date()))} aria-label="Afficher la semaine en cours">
           <IconCalendar size={14} /> Cette semaine
         </button>
         <button type="button" className="edp-btn-ghost" onClick={() => setWeekStart((value) => shiftWeek(value, 1))} aria-label="Afficher la semaine suivante">
-          Semaine suivante <IconArrowRight size={14} />
+          Suivante <IconArrowRight size={14} />
         </button>
         <label className="toolbar-checkbox">
           <input type="checkbox" checked={showWeekend} onChange={(event) => setShowWeekend(event.target.checked)} />
-          <span>Afficher le week-end</span>
+          <span>Week-end</span>
         </label>
       </div>
 
-      {loading ? <LoadingCenter message="Chargement de l’emploi du temps…" /> : null}
+      {loading ? <LoadingCenter message="Chargement…" /> : null}
 
       {error && !loading ? (
         <Window>
@@ -162,15 +161,14 @@ export default function Timetable() {
         <div className="windows-layout d-column animate-fade-in">
           <Window>
             <WindowHeader>
-              <h2><IconCalendar size={18} /> {lessons.length === 0 ? 'Aucun cours cette semaine' : `${lessons.length} cours planifiés`}</h2>
+              <h2><IconCalendar size={18} /> {lessons.length === 0 ? 'Aucun cours' : `${lessons.length} cours`}</h2>
             </WindowHeader>
             <WindowContent>
               {lessons.length === 0 ? (
                 <EmptyState
                   icon={null}
                   title="Aucun cours cette semaine"
-                  description="Pronote ne renvoie aucun cours sur ces dates."
-                  action={<button type="button" className="edp-btn-ghost" onClick={() => setWeekStart(getMondayOf(new Date()))}>Voir la semaine en cours</button>}
+                  action={<button type="button" className="edp-btn-ghost" onClick={() => setWeekStart(getMondayOf(new Date()))}>Cette semaine</button>}
                 />
               ) : isCompact ? (
                 <CompactWeekView days={days} lessonsByDay={map} onLessonClick={setSelectedLesson} />
@@ -195,7 +193,6 @@ export default function Timetable() {
 
 function DesktopWeekView({ days, lessonsByDay, onLessonClick, hourStart, hourEnd }) {
   const dayLabels = getDayLabels()
-  const dayLabelsMini = getDayLabelsMini()
   const gridHeight = (hourEnd - hourStart) * HOUR_HEIGHT_PX
   const hours = Array.from({ length: hourEnd - hourStart + 1 }, (_, index) => hourStart + index)
 
@@ -220,10 +217,8 @@ function DesktopWeekView({ days, lessonsByDay, onLessonClick, hourStart, hourEnd
             <div key={day.toISOString()} className={`tt-day-col${today ? ' is-today' : ''}`} aria-current={today ? 'date' : undefined}>
               {/* Day header */}
               <div className="tt-day-header">
-                <span className="tt-day-header-mini">{dayLabelsMini[day.getDay()]}</span>
                 <strong>{dayLabels[day.getDay()]}</strong>
                 <span className="tt-day-header-date">{formatDate(day.toISOString(), { day: 'numeric', month: 'long' })}</span>
-                {today && <span className="tt-active-badge">Aujourd’hui</span>}
               </div>
               {/* Timeline body */}
               <div className="tt-day-body" style={{ height: gridHeight }}>
@@ -288,9 +283,8 @@ function CompactWeekView({ days, lessonsByDay, onLessonClick }) {
               <div className="tt-compact-head-left">
                 <h3 style={{ margin: 0, fontSize: 'inherit' }}>{dayLabels[day.getDay()]}</h3>
                 <span>{formatDate(day.toISOString(), { day: 'numeric', month: 'long' })}</span>
-                {today && <span className="tt-active-badge">Aujourd’hui</span>}
               </div>
-              <span className="edp-pill">{lessons.length} cours</span>
+              <span className="edp-pill">{lessons.length}</span>
             </div>
 
             {lessons.length > 0 ? (
@@ -317,7 +311,7 @@ function CompactWeekView({ days, lessonsByDay, onLessonClick }) {
                       >
                         <div className="tt-daylist-card-title">{lesson.subject}</div>
                         <div className="tt-daylist-card-meta">
-                          {[lesson.teacher, lesson.classroom].filter(Boolean).join(' · ') || 'Cours'}
+                          {[lesson.teacher, lesson.classroom].filter(Boolean).join(' · ')}
                         </div>
                         {lesson.isCancelled ? <span className="edp-pill danger">Annulé</span> : null}
                         {isActive ? <span className="tt-active-badge">En cours</span> : null}
@@ -327,7 +321,7 @@ function CompactWeekView({ days, lessonsByDay, onLessonClick }) {
                 })}
               </div>
             ) : (
-              <div className="tt-compact-empty">Aucun cours ce jour</div>
+              <div className="tt-compact-empty">Aucun cours</div>
             )}
           </section>
         )
@@ -364,13 +358,13 @@ function LessonDetailModal({ lesson, onClose }) {
   if (!lesson) return null
 
   return (
-    <Modal open={!!lesson} onClose={onClose} title="Détail du cours" size="md">
+    <Modal open={!!lesson} onClose={onClose} title="Cours" size="md">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <h3 style={{ margin: 0, fontSize: 'var(--font-size-20)', fontWeight: 'var(--font-weight-extra-bold)' }}>
             {lesson.subject}
           </h3>
-          {lesson.isCancelled ? <span className="edp-pill danger" style={{ marginTop: 8 }}>Cours annulé</span> : null}
+          {lesson.isCancelled ? <span className="edp-pill danger" style={{ marginTop: 8 }}>Annulé</span> : null}
         </div>
 
         <div className="stat-cards-grid">

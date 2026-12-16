@@ -247,23 +247,6 @@ export function interpretQuery(rawQuery, now = new Date()) {
   return { norm, tokens, subject, dateRange, flags, terms, isEmpty }
 }
 
-function interpretationSummary(interp) {
-  const parts = []
-  const { flags, subject, dateRange, terms } = interp
-  if (flags.room) parts.push('salle')
-  if (flags.cancelled) parts.push('cours annulés')
-  if (flags.control) parts.push('contrôle')
-  if (flags.average) parts.push('moyenne')
-  else if (flags.notes) parts.push('notes')
-  if (flags.homework && !flags.control) parts.push('devoirs')
-  if (flags.lesson && !flags.cancelled && !flags.room) parts.push('cours')
-  if (flags.message) parts.push('messages')
-  if (subject) parts.push(subject.display)
-  if (dateRange) parts.push(dateRange.label)
-  if (terms.length) parts.push(`« ${terms.join(' ')} »`)
-  return parts.join(' · ')
-}
-
 // ---------- recherche ----------
 function inRange(date, range) {
   return Boolean(date && range && date >= range.start && date < range.end)
@@ -349,11 +332,7 @@ export function searchAll(data, rawQuery, now = new Date()) {
       if (flags.control && !isControlText(`${homework.subject} ${homework.description || ''}`)) continue
       if (dateRange) {
         if (!inRange(date, dateRange)) continue
-      } else if (flags.notes && flags.control && noteEntries.length) {
-    const { grade, subjectName, date } = noteEntries[0]
-    direct = `Dernier contrôle noté${subject ? ` en ${subjectName}` : ''} : ${frNumber(grade.value)}/${grade.outOf || 20}`
-      + `${grade.name ? ` — ${grade.name}` : ''}${date ? `, le ${shortDateInSentence(date)}` : ''}.`
-  } else if (flags.control) {
+      } else if (flags.control) {
         if (!date || startOfDay(date) < today) continue
       } else if (!terms.length && !flags.doneOnly) {
         // « Devoirs » sans précision : ce qui reste à faire, retards compris.
@@ -432,9 +411,9 @@ export function searchAll(data, rawQuery, now = new Date()) {
       const { lesson, start } = nextLesson
       direct = lesson.classroom
         ? `${lesson.subject} : ${lesson.classroom}, ${dateTimeLabel(start, now)}${lesson.teacher ? ` avec ${lesson.teacher}` : ''}.`
-        : `La salle du prochain cours de ${lesson.subject} (${dateTimeLabel(start, now)}) n'est pas indiquée dans Pronote.`
+        : `Salle non indiquée pour ${lesson.subject}, ${dateTimeLabel(start, now)}.`
     } else if (subject) {
-      direct = `Aucun cours de ${subjectNameInData} dans les 14 prochains jours, donc pas de salle à donner.`
+      direct = `Aucun cours de ${subjectNameInData} d'ici 14 jours.`
     }
   } else if (flags.average) {
     const subjectData = subject
@@ -443,10 +422,10 @@ export function searchAll(data, rawQuery, now = new Date()) {
     if (subject) {
       const average = subjectAverage(subjectData)
       direct = average != null
-        ? `Ta moyenne de ${subjectData?.name || subjectNameInData} : ${frNumber(average)}/20 sur la période en cours.`
-        : `Pas encore de note de ${subjectNameInData} sur la période en cours.`
+        ? `Moyenne ${subjectData?.name || subjectNameInData} : ${frNumber(average)}/20.`
+        : `Aucune note de ${subjectNameInData}.`
     } else if (Number.isFinite(data?.overallAverage)) {
-      direct = `Ta moyenne générale : ${frNumber(data.overallAverage)}/20 sur la période en cours.`
+      direct = `Moyenne générale : ${frNumber(data.overallAverage)}/20.`
     }
   } else if (flags.last && (flags.notes || subject) && noteEntries.length) {
     const { grade, subjectName, date } = noteEntries[0]
@@ -456,7 +435,7 @@ export function searchAll(data, rawQuery, now = new Date()) {
     const { grade, subjectName, date } = noteEntries[0]
     direct = `Dernier contrôle noté${subject ? ` en ${subjectName}` : ''} : ${frNumber(grade.value)}/${grade.outOf || 20}`
       + `${grade.name ? ` — ${grade.name}` : ''}${date ? `, le ${shortDateInSentence(date)}` : ''}.`
-  } else if (flags.control) {
+      } else if (flags.control) {
     const candidates = [
       ...homeworkEntries.map((e) => ({ date: e.date, subject: e.homework.subject, cancelled: false })),
       ...lessonEntries.map((e) => ({ date: e.start, subject: e.lesson.subject, cancelled: Boolean(e.lesson.isCancelled) })),
@@ -469,7 +448,7 @@ export function searchAll(data, rawQuery, now = new Date()) {
     } else {
       direct = dateRange
         ? `Aucun contrôle annoncé ${dateRange.label}${subject ? ` en ${subjectNameInData}` : ''}.`
-        : `Aucun contrôle annoncé${subject ? ` en ${subjectNameInData}` : ''} dans les devoirs des 45 prochains jours ni dans l'emploi du temps des 14 prochains jours.`
+        : `Aucun contrôle annoncé${subject ? ` en ${subjectNameInData}` : ''}.`
       if (fallbackGrades.length) {
         const last = fallbackGrades[0]
         direct += ` Dernier DS noté : ${frNumber(last.grade.value)}/${last.grade.outOf || 20} en ${last.subjectName}${last.date ? `, le ${shortDateInSentence(last.date)}` : ''}.`
@@ -478,10 +457,10 @@ export function searchAll(data, rawQuery, now = new Date()) {
   } else if (flags.cancelled) {
     if (lessonEntries.length) {
       const first = lessonEntries[0]
-      direct = `${lessonEntries.length} cours annulé${lessonEntries.length > 1 ? 's' : ''} ${dateRange ? dateRange.label : 'dans les 14 prochains jours'}`
-        + ` — le premier : ${first.lesson.subject}, ${dateTimeLabel(first.start, now)}.`
+      direct = `${lessonEntries.length} cours annulé${lessonEntries.length > 1 ? 's' : ''} ${dateRange ? dateRange.label : "d'ici 14 jours"}`
+        + ` — d'abord ${first.lesson.subject}, ${dateTimeLabel(first.start, now)}.`
     } else {
-      direct = `Aucun cours annulé ${dateRange ? dateRange.label : 'dans les 14 prochains jours'}${subject ? ` en ${subjectNameInData}` : ''}.`
+      direct = `Aucun cours annulé ${dateRange ? dateRange.label : "d'ici 14 jours"}${subject ? ` en ${subjectNameInData}` : ''}.`
     }
   } else if (flags.teacher && nextLesson) {
     const { lesson, start } = nextLesson
@@ -490,7 +469,7 @@ export function searchAll(data, rawQuery, now = new Date()) {
     const first = lessonEntries.find((e) => !e.lesson.isCancelled) || lessonEntries[0]
     direct = first
       ? `${lessonEntries.length} cours ${dateRange.label} — ${startOfDay(first.start).getTime() === today.getTime() && first.end < now ? 'premier' : 'prochain'} : ${first.lesson.subject} à ${timeLabel(first.start)}${first.lesson.classroom ? `, ${first.lesson.classroom}` : ''}.`
-      : `Aucun cours${subject ? ` de ${subjectNameInData}` : ''} ${dateRange.label} dans l'emploi du temps récupéré.`
+      : `Aucun cours${subject ? ` de ${subjectNameInData}` : ''} ${dateRange.label}.`
   } else if (flags.message && flags.unread) {
     direct = discussionEntries.length
       ? `${discussionEntries.length} message${discussionEntries.length > 1 ? 's' : ''} non lu${discussionEntries.length > 1 ? 's' : ''}.`
@@ -511,14 +490,14 @@ export function searchAll(data, rawQuery, now = new Date()) {
   } else if (flags.notes && subject && noteEntries.length) {
     const subjectData = subjects.find((s) => subjectMatchesName(s.name, subject))
     const average = subjectAverage(subjectData)
-    direct = `${noteEntries.length} note${noteEntries.length > 1 ? 's' : ''} de ${subjectData?.name || subjectNameInData} sur la période en cours`
+    direct = `${noteEntries.length} note${noteEntries.length > 1 ? 's' : ''} de ${subjectData?.name || subjectNameInData}`
       + `${average != null ? `, moyenne ${frNumber(average)}/20` : ''}.`
   } else if (flags.overdue) {
     direct = homeworkEntries.length
       ? `${homeworkEntries.length} devoir${homeworkEntries.length > 1 ? 's' : ''} en retard — le plus ancien : ${homeworkEntries[0].homework.subject}, pour ${dayLabel(homeworkEntries[0].date, now)}.`
       : 'Aucun devoir en retard.'
   } else if (flags.doneOnly && homeworkEntries.length) {
-    direct = `${homeworkEntries.length} devoir${homeworkEntries.length > 1 ? 's' : ''} déjà fait${homeworkEntries.length > 1 ? 's' : ''} dans la période récupérée.`
+    direct = `${homeworkEntries.length} devoir${homeworkEntries.length > 1 ? 's' : ''} déjà fait${homeworkEntries.length > 1 ? 's' : ''}.`
   } else if (flags.homework && !dateRange && homeworkEntries.length) {
     const first = homeworkEntries[0]
     direct = `${homeworkEntries.length} devoir${homeworkEntries.length > 1 ? 's' : ''} à faire`
@@ -527,7 +506,7 @@ export function searchAll(data, rawQuery, now = new Date()) {
 
   if (!direct && subject
     && noteEntries.length + homeworkEntries.length + lessonEntries.length + discussionEntries.length === 0) {
-    direct = `Rien trouvé en ${subjectNameInData}${dateRange ? ` ${dateRange.label}` : ''} dans les données récupérées.`
+    direct = `Rien en ${subjectNameInData}${dateRange ? ` ${dateRange.label}` : ''}.`
   }
 
   // --- Résultats groupés ---
@@ -657,7 +636,7 @@ export default function Search() {
       fetchDiscussions(),
     ])
 
-    const labels = ['les notes', "l'emploi du temps", 'les devoirs', 'les messages']
+    const labels = ['notes', 'emploi du temps', 'devoirs', 'messages']
     const nextErrors = []
     const values = settled.map((result, index) => {
       if (result.status === 'fulfilled') return result.value
@@ -685,7 +664,6 @@ export default function Search() {
     () => (data && query.trim() ? searchAll(data, query) : null),
     [data, query],
   )
-  const summary = result ? interpretationSummary(result.interp) : ''
   const allFailed = data && errors.length === 4
 
   function pickSuggestion(suggestion) {
@@ -706,17 +684,6 @@ export default function Search() {
         <PageHeader title="Recherche" />
 
         <form onSubmit={handleSubmit} role="search" style={{ marginTop: 18 }}>
-          <label
-            htmlFor="recherche-pronote"
-            style={{
-              display: 'block', marginBottom: 8,
-              fontSize: 'var(--font-size-13)', fontWeight: 700,
-              letterSpacing: '0.08em', textTransform: 'uppercase',
-              color: 'rgb(var(--pen))',
-            }}
-          >
-            Que cherches-tu ?
-          </label>
           <div className="search-hero" style={{ position: 'relative' }}>
             <input
               ref={inputRef}
@@ -724,7 +691,8 @@ export default function Search() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="DS maths, salle physique, devoirs demain…"
+              placeholder="Rechercher"
+              aria-label="Recherche"
               autoFocus
               autoComplete="off"
               enterKeyHint="search"
@@ -767,9 +735,8 @@ export default function Search() {
               fontSize: 'var(--font-size-14)', lineHeight: 1.5,
             }}
           >
-            <strong>Recherche incomplète :</strong>{' '}
-            {errors.map((error) => `${error.label} (${error.message})`).join(', ')}
-            {' '}n'ont pas pu être récupérés. Les résultats ci-dessous peuvent donc être partiels.{' '}
+            <strong>Résultats partiels :</strong>{' '}
+            {errors.map((error) => error.label).join(', ')} indisponibles.{' '}
             <button
               type="button"
               onClick={load}
@@ -788,26 +755,22 @@ export default function Search() {
           {loading && !data ? (
             <div role="status" aria-live="polite">
               <p style={{ margin: '0 0 14px', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-15)' }}>
-                Je récupère tes notes, tes devoirs, ton emploi du temps et tes messages…
+                Chargement…
               </p>
               <SkeletonList count={4} itemHeight={52} />
             </div>
           ) : allFailed ? (
             <ErrorDisplay
-              error={{ message: `Aucune donnée n'a pu être récupérée (${errors[0]?.message || 'erreur réseau'}). Vérifie ta connexion, puis réessaie.` }}
+              error={{ message: 'Rien n’a pu être récupéré. Vérifie ta connexion.' }}
               onRetry={load}
             />
           ) : !query.trim() ? (
             <p style={{ margin: 0, color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-15)', lineHeight: 1.6, maxWidth: '62ch' }}>
-              Écris comme tu parlerais : « moyenne de maths », « cours de demain »,
-              « messages non lus »… Je cherche dans les notes de la période en cours,
-              les devoirs des 45 prochains jours, l'emploi du temps des 14 prochains
-              jours et tes messages.
+              Notes, devoirs, cours, messages.
             </p>
           ) : result?.interp.isEmpty ? (
             <p role="status" style={{ margin: 0, color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-15)', lineHeight: 1.6 }}>
-              Précise un peu : une matière, un jour, ou un mot du devoir ou du message
-              que tu cherches.
+              Précise : matière, jour ou mot-clé.
             </p>
           ) : result ? (
             <>
@@ -816,7 +779,6 @@ export default function Search() {
                 aria-live="polite"
                 style={{ margin: '0 0 6px', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)' }}
               >
-                {summary ? `Compris : ${summary}. ` : ''}
                 {result.total > 0
                   ? `${result.total} résultat${result.total > 1 ? 's' : ''}.`
                   : 'Aucun résultat.'}
@@ -833,18 +795,11 @@ export default function Search() {
 
               {result.total === 0 ? (
                 <div style={{ marginTop: 18 }}>
-                  <p style={{ margin: '0 0 12px', fontSize: 'var(--font-size-15)', lineHeight: 1.6 }}>
-                    {result.direct
-                      ? 'Rien d’autre à montrer pour cette recherche.'
-                      : `Rien trouvé pour « ${query.trim()} ». Essaie avec une matière (« maths »), un jour (« demain ») ou un mot du devoir.`}
-                  </p>
-                  <div className="search-suggestions" aria-label="Autres idées de recherche">
-                    {SUGGESTIONS.map((suggestion) => (
-                      <button key={suggestion} type="button" onClick={() => pickSuggestion(suggestion)}>
-                        {suggestion}
-                      </button>
-                    ))}
-                  </div>
+                  {!result.direct && (
+                    <p style={{ margin: 0, fontSize: 'var(--font-size-15)', lineHeight: 1.6 }}>
+                      {`Rien pour « ${query.trim()} ». Essaie une matière ou un jour.`}
+                    </p>
+                  )}
                 </div>
               ) : (
                 result.groups.map((group) => (
@@ -864,7 +819,6 @@ export default function Search() {
                       {group.items.map((item) => (
                         <li key={item.id}>
                           <Link className="search-result" to={item.to} style={{ flexWrap: 'wrap' }}>
-                            <span className="search-result-kind">{group.kind}</span>
                             <span style={{ flex: '1 1 220px', minWidth: 0 }}>
                               <span
                                 style={{
@@ -917,12 +871,11 @@ export default function Search() {
                     </ul>
                     {group.total > group.items.length ? (
                       <p style={{ margin: '10px 0 0', fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))' }}>
-                        Et {group.total - group.items.length} autre{group.total - group.items.length > 1 ? 's' : ''} —{' '}
                         <Link
                           to={group.to}
                           style={{ color: 'rgb(var(--pen))', fontWeight: 700, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
                         >
-                          tout voir dans {group.heading}
+                          Tout voir
                         </Link>
                       </p>
                     ) : null}

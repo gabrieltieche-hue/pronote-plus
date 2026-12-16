@@ -67,7 +67,7 @@ export default function Grades() {
   async function handleRefresh() {
     await Promise.allSettled([refetchUser(), refetchPeriods(), refetchGrades()])
     setLastSync(new Date().toISOString())
-    addToast({ type: 'success', title: 'Données actualisées' })
+    addToast({ type: 'success', title: 'Actualisé' })
   }
   useEffect(() => {
     if (gradesData && !gradesLoading) setLastSync(new Date().toISOString())
@@ -81,7 +81,6 @@ export default function Grades() {
   const subjects = gradesData?.subjects || []
   const overallAvg = gradesData?.overallAverage ?? calcOverallAverage(subjects)
   const classAvg = gradesData?.classAverage ?? calcClassAverageFallback(subjects)
-  const periodName = gradesData?.period?.name || ''
   const totalGrades = calcTotalGradeCount(subjects)
   const loading = gradesLoading && !gradesData
   const error = gradesError || periodsError
@@ -147,41 +146,41 @@ export default function Grades() {
           <div className="stat-cards-grid">
             {prefs.showOverallAverage !== false && (
               <StatCard
-                label="Moyenne générale"
+                label="Moyenne"
                 value={overallAvg != null ? formatNumber(overallAvg) : '—'}
                 unit={overallAvg != null ? '/20' : ''}
-                sublabel={totalGrades ? `${totalGrades} note${pluralize(totalGrades, '', 's')} · ${subjects.length} matière${pluralize(subjects.length, '', 's')}` : 'Aucune note sur la période'}
+                sublabel={totalGrades ? `${totalGrades} note${pluralize(totalGrades, '', 's')} · ${subjects.length} matière${pluralize(subjects.length, '', 's')}` : 'Aucune note'}
                 icon={<IconChart size={18} />}
               />
             )}
             {prefs.showClassAverage !== false && (
               <StatCard
-                label="Moyenne de classe"
+                label="Classe"
                 value={classAvg != null ? formatNumber(classAvg) : '—'}
                 unit={classAvg != null ? '/20' : ''}
-                sublabel={classAvg != null ? 'Sur la même période' : 'Non communiquée'}
+                sublabel={classAvg != null ? '' : '—'}
                 icon={<IconUsers size={18} />}
               />
             )}
             {prefs.showOverallAverage !== false && prefs.showClassAverage !== false && (
               <StatCard
-                label="Écart avec la classe"
+                label="Écart"
                 value={overallAvg != null && classAvg != null ? `${overallAvg - classAvg > 0 ? '+' : ''}${formatNumber(overallAvg - classAvg)}` : '—'}
                 unit={overallAvg != null && classAvg != null ? 'pts' : ''}
                 sublabel={overallAvg != null && classAvg != null
-                  ? (overallAvg >= classAvg ? 'Au-dessus de la moyenne de classe' : 'En dessous de la moyenne de classe')
-                  : 'Pas encore calculable'}
+                  ? (overallAvg >= classAvg ? 'Au-dessus' : 'En dessous')
+                  : '—'}
                 icon={overallAvg != null && classAvg != null && overallAvg < classAvg ? <IconArrowDown size={18} /> : <IconArrowUp size={18} />}
                 color={overallAvg != null && classAvg != null ? (overallAvg >= classAvg ? 'rgb(var(--color-good))' : 'rgb(var(--color-very-bad))') : undefined}
               />
             )}
             <StatCard
-              label="Dernière note"
+              label="Dernière"
               value={latestGrades[0]?.normalizedValue != null ? formatNumber(latestGrades[0].normalizedValue) : '—'}
               unit={latestGrades[0]?.normalizedValue != null ? '/20' : ''}
               sublabel={latestGrades[0]
                 ? `${latestGrades[0].subjectName}${latestGrades[0].date ? ` · ${formatDate(latestGrades[0].date, { day: 'numeric', month: 'short' })}` : ''}`
-                : 'Aucune note récente'}
+                : 'Aucune'}
               icon={<IconSparkles size={18} />}
             />
           </div>
@@ -211,16 +210,13 @@ export default function Grades() {
 
           <Window>
             <WindowHeader>
-              <h2><IconBook size={18} /> Notes par matière</h2>
+              <h2><IconBook size={18} /> Matières</h2>
             </WindowHeader>
             <WindowContent>
               {subjects.length === 0 ? (
                 <EmptyState
                   icon={null}
-                  title="Aucune note pour cette période"
-                  description={periodName
-                    ? `Aucune note publiée pour « ${periodName} ».`
-                    : 'Aucune matière renvoyée par Pronote pour cette période.'}
+                  title="Aucune note"
                   action={periods.length > 1 && (
                     <button
                       className="edp-btn-ghost"
@@ -229,7 +225,7 @@ export default function Grades() {
                         if (next) setSelectedPeriod(next.id)
                       }}
                     >
-                      Voir une autre période
+                      Autre période
                     </button>
                   )}
                 />
@@ -245,7 +241,7 @@ export default function Grades() {
           <div className="windows-layout d-row grades-bottom-grid">
             <Window style={{ flex: 1 }}>
               <WindowHeader>
-                <h2><IconSparkles size={18} /> Dernières notes</h2>
+                <h2><IconSparkles size={18} /> Récents</h2>
               </WindowHeader>
               <WindowContent>
                 <LatestGradesList grades={latestGrades} />
@@ -261,8 +257,7 @@ export default function Grades() {
                 ) : (
                   <EmptyState
                     icon={null}
-                    title="Pas assez de données"
-                    description="Il faut au moins une matière avec une moyenne."
+                    title="Données insuffisantes"
                   />
                 )}
               </WindowContent>
@@ -280,8 +275,7 @@ function LatestGradesList({ grades }) {
     return (
       <EmptyState
         icon={null}
-        title="Aucune note récente"
-        description="Aucune note datée sur cette période."
+        title="Aucune note"
       />
     )
   }
@@ -295,7 +289,7 @@ function LatestGradesList({ grades }) {
             <div style={{ minWidth: 0 }}>
               <div className="latest-grade-title">{grade.subjectName}</div>
               <div className="latest-grade-meta">
-                {grade.name || 'Evaluation'}{grade.date ? ` · ${formatDate(grade.date, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
+                {grade.name || 'Éval.'}{grade.date ? ` · ${formatDate(grade.date, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
               </div>
             </div>
           </div>
@@ -331,7 +325,7 @@ function StrengthsView({ subjects }) {
     <div className="strengths-grid">
       <div>
         <h3 style={{ margin: '0 0 8px', fontSize: 'var(--font-size-14)', color: 'rgb(var(--color-good))', display: 'flex', alignItems: 'center', gap: 4 }}>
-          <IconTrophy size={14} /> Tes points forts
+          <IconTrophy size={14} /> Forts
         </h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {strong.map(({ subject, avg, classAvg, diff }) => (
@@ -368,7 +362,7 @@ function SubjectStrength({ subject, avg, classAvg, diff, positive }) {
           {formatNumber(avg)}/20
           {classAvg != null && (
             <span style={{ color: diff > 0 ? 'rgb(var(--color-good))' : 'rgb(var(--color-very-bad))', marginLeft: 4 }}>
-              ({diff > 0 ? '+' : ''}{diff.toFixed(2)} vs classe)
+              ({diff > 0 ? '+' : ''}{diff.toFixed(2)} vs cl.)
             </span>
           )}
         </div>
@@ -384,7 +378,7 @@ function GradesTable({ subjects, onSubjectClick }) {
       <thead>
         <tr>
           <th scope="col" className="head-cell" style={{ textAlign: 'left', paddingBottom: 6 }}>Matière</th>
-          <th scope="col" className="head-cell" style={{ textAlign: 'center', paddingBottom: 6 }}>Ta moyenne</th>
+          <th scope="col" className="head-cell" style={{ textAlign: 'center', paddingBottom: 6 }}>Moyenne</th>
           <th scope="col" className="head-cell" style={{ textAlign: 'center', paddingBottom: 6 }}>Classe</th>
         </tr>
       </thead>
@@ -491,18 +485,18 @@ function MoyenneVivante({ subjects, overallAvg }) {
               {fmtSigned(evo.delta)} pt
             </strong>{' '}
             {evo.fullWindow
-              ? `depuis le ${formatDate(evo.fromDate).replace(/\.$/, '')}, 30 jours avant ta dernière note du ${formatDate(evo.toDate).replace(/\.$/, '')}.`
-              : `depuis ta première note datée, le ${formatDate(evo.fromDate)}, jusqu'à ta dernière note du ${formatDate(evo.toDate)} (${fmtTrim(evo.actualDays)} jour${evo.actualDays > 1 ? 's' : ''} d'historique).`}
+              ? `· 30 j (${formatDate(evo.fromDate).replace(/\.$/, '')} → ${formatDate(evo.toDate).replace(/\.$/, '')})`
+              : `· ${formatDate(evo.fromDate)} → ${formatDate(evo.toDate)} (${fmtTrim(evo.actualDays)} j)`}
           </p>
         ) : (
           <p style={{ margin: '0 0 4px', fontSize: 'var(--font-size-15)', lineHeight: 1.5 }}>
-            Pas encore assez de notes datées pour mesurer une évolution.
+            Notes datées insuffisantes.
           </p>
         )}
-        <p style={{ margin: '0 0 16px', fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
-          Courbe recalculée à partir de tes notes datées (coefficient de la note × coefficient
-          de la matière) : elle peut différer légèrement de la moyenne officielle Pronote.
-        </p>
+        <details style={{ margin: '0 0 16px', fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
+          <summary>Méthode</summary>
+          Recalculée (coeff note × coeff matière) ; peut différer de Pronote.
+        </details>
 
         <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div style={{ flex: '2 1 420px', minWidth: 0 }}>
@@ -510,11 +504,11 @@ function MoyenneVivante({ subjects, overallAvg }) {
           </div>
           <div style={{ flex: '1 1 280px', minWidth: 0 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 'var(--font-size-15)', fontWeight: 700 }}>
-              Ce qui a fait bouger ta moyenne
+              Impacts
             </h3>
             {impacts.length === 0 ? (
               <p style={{ margin: 0, fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
-                Aucune note datée sur cette période.
+                Aucune note datée.
               </p>
             ) : (
               <>
@@ -547,15 +541,15 @@ function MoyenneVivante({ subjects, overallAvg }) {
                   ))}
                 </div>
                 <p style={{ margin: '8px 0 0', fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
-                  Impact : ta moyenne recalculée avec la note, moins sans elle.
+                  Avec − sans la note.
                 </p>
               </>
             )}
             {evo.delta != null && evo.delta < 0 && (
               <p style={{ margin: '12px 0 0', fontSize: 'var(--font-size-14)', lineHeight: 1.55 }}>
                 {baisseCause
-                  ? `Ta moyenne baisse surtout à cause de la note de ${fmtTrim(baisseCause.value)}/${fmtTrim(baisseCause.outOf)} en ${baisseCause.subjectName} du ${formatDate(baisseCause.date)} (${fmtSigned(baisseCause.impact)} pt à elle seule).`
-                  : `Ta moyenne a baissé de ${fmtFr(Math.abs(evo.delta))} pt sur la fenêtre, sans qu'une note récente l'explique à elle seule.`}
+                  ? `Cause : ${fmtTrim(baisseCause.value)}/${fmtTrim(baisseCause.outOf)} en ${baisseCause.subjectName}, ${formatDate(baisseCause.date)} (${fmtSigned(baisseCause.impact)} pt).`
+                  : `Baisse diffuse (${fmtFr(Math.abs(evo.delta))} pt) : aucune note seule.`}
               </p>
             )}
           </div>
@@ -563,7 +557,7 @@ function MoyenneVivante({ subjects, overallAvg }) {
 
         <div style={{ borderTop: '1px solid rgba(var(--border-color-contrast), 0.9)', marginTop: 22, paddingTop: 18 }}>
           <h3 style={{ margin: '0 0 4px', fontSize: 'var(--font-size-15)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <IconTarget size={16} /> Simulateur d'objectif
+            <IconTarget size={16} /> Objectif
           </h3>
           <Simulator subjects={subjects} overallAvg={overallAvg} />
         </div>
@@ -577,8 +571,8 @@ function AverageCurve({ series }) {
     return (
       <p style={{ margin: 0, fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.55 }}>
         {series.length === 1
-          ? `Une seule note datée pour l'instant : moyenne recalculée de ${fmtFr(series[0].average)}/20 le ${formatDate(series[0].date)}. La courbe apparaîtra dès la deuxième note.`
-          : 'Aucune note datée : pas de courbe à tracer.'}
+          ? `1 note : ${fmtFr(series[0].average)}/20, ${formatDate(series[0].date)}. Courbe dès la 2e.`
+          : 'Aucune note datée.'}
       </p>
     )
   }
@@ -623,7 +617,7 @@ function AverageCurve({ series }) {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Courbe de ta moyenne générale recalculée : ${fmtFr(values[0])} le ${dateLabel(0)}, ${fmtFr(values[lastIdx])} le ${dateLabel(lastIdx)}, minimum ${fmtFr(values[minIdx])} le ${dateLabel(minIdx)}, maximum ${fmtFr(values[maxIdx])} le ${dateLabel(maxIdx)}.`}
+        aria-label={`Courbe moyenne : ${fmtFr(values[0])} le ${dateLabel(0)}, ${fmtFr(values[lastIdx])} le ${dateLabel(lastIdx)}, minimum ${fmtFr(values[minIdx])} le ${dateLabel(minIdx)}, maximum ${fmtFr(values[maxIdx])} le ${dateLabel(maxIdx)}.`}
       >
         <path d={area} fill="rgba(var(--pen), 0.08)" stroke="none" />
         <line x1={padL} y1={padT - 14} x2={padL} y2={H - padB} stroke="rgba(var(--border-color-contrast), 0.9)" strokeWidth="1" />
@@ -700,8 +694,7 @@ function Simulator({ subjects, overallAvg }) {
     return (
       <EmptyState
         icon={null}
-        title="Pas de matières"
-        description="Aucune matière sur cette période."
+        title="Aucune matière"
       />
     )
   }
@@ -712,17 +705,14 @@ function Simulator({ subjects, overallAvg }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 4 }}>
-      <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: 0, lineHeight: 1.4 }}>
-        Quelle note au prochain devoir pour atteindre ton objectif de moyenne générale ?
-      </p>
       {allMissingCoeff && (
         <div className="edp-alert info" style={{ fontSize: 'var(--font-size-13)' }}>
-          Coefficients non communiqués par Pronote : coefficient 1 utilisé pour chaque matière, résultat indicatif.
+          Coeffs inconnus : 1 partout, indicatif.
         </div>
       )}
       <div>
         <label htmlFor="sim-target" style={{ fontSize: 'var(--font-size-15)', display: 'block', marginBottom: 2 }}>
-          Je veux <strong>{fmtFr(targetValue)}/20</strong> de moyenne générale
+          Objectif <strong>{fmtFr(targetValue)}/20</strong>
         </label>
         <input
           id="sim-target"
@@ -744,7 +734,7 @@ function Simulator({ subjects, overallAvg }) {
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ flex: '2 1 220px' }}>
           <label htmlFor="sim-subject" style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', display: 'block', marginBottom: 4 }}>
-            Matière du prochain devoir
+            Matière
           </label>
           <select id="sim-subject" value={subjectIdx} onChange={(e) => setSubjectIdx(e.target.value)} className="edp-input">
             {subjects.map((s, i) => {
@@ -759,7 +749,7 @@ function Simulator({ subjects, overallAvg }) {
         </div>
         <div style={{ flex: '1 1 140px' }}>
           <label htmlFor="sim-coeff" style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', display: 'block', marginBottom: 4 }}>
-            Coefficient du devoir
+            Coeff.
           </label>
           <input
             id="sim-coeff"
@@ -775,33 +765,33 @@ function Simulator({ subjects, overallAvg }) {
         </div>
       </div>
       {!coeffValid && (
-        <div role="alert" className="edp-alert error">Coefficient du devoir invalide : mets un nombre supérieur à 0.</div>
+        <div role="alert" className="edp-alert error">Coeff positif requis.</div>
       )}
       {result && result.needed == null && result.message && (
         <div role="alert" className="edp-alert error">{result.message}</div>
       )}
       {result && result.needed != null && alreadyReached && (
         <div role="status" className="edp-alert success">
-          <span><strong>Objectif déjà atteint.</strong> Ta moyenne générale actuelle est de {fmtFr(overallAvg)}/20.{' '}
+          <span><strong>Atteint</strong> ({fmtFr(overallAvg)}/20).{' '}
           {result.alreadyMet
-            ? `Même avec 0/20 au prochain devoir de ${subject.name} (coef ${fmtTrim(coeff)}), tu resterais à au moins ${fmtFr(targetValue)}/20.`
-            : `Pour rester à au moins ${fmtFr(targetValue)}/20 après ce devoir de ${subject.name} (coef ${fmtTrim(coeff)}), vise au moins ${fmtFr(result.needed, 1)}/20.`}</span>
+            ? `Même à 0 en ${subject.name} (coef ${fmtTrim(coeff)}) : ≥ ${fmtFr(targetValue)}/20.`
+            : `Rester ≥ ${fmtFr(targetValue)}/20 : ≥ ${fmtFr(result.needed, 1)}/20 en ${subject.name}.`}</span>
         </div>
       )}
       {result && result.needed != null && !alreadyReached && result.achievable && (
         <div role="status" className="edp-alert info">
-          <span>Il te faut au moins <strong>{fmtFr(result.needed, 1)}/20</strong> au prochain devoir
-          de {subject.name} (coef {fmtTrim(coeff)}) pour atteindre {fmtFr(targetValue)}/20 de moyenne générale.</span>
+          <span>≥ <strong>{fmtFr(result.needed, 1)}/20</strong> en {subject.name} (coef {fmtTrim(coeff)}) → {fmtFr(targetValue)}/20.</span>
         </div>
       )}
       {result && result.needed != null && !alreadyReached && !result.achievable && (
         <div role="status" className="edp-alert error">
-          <span><strong>Impossible avec un seul devoir, il en faudrait plusieurs.</strong> {result.message}</span>
+          <span><strong>Impossible en 1 devoir.</strong> {result.message}</span>
         </div>
       )}
-      <p style={{ margin: 0, fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
-        Calcul à partir des moyennes et coefficients connus de la période, note nécessaire arrondie au dixième.
-      </p>
+      <details style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.5 }}>
+        <summary>Méthode</summary>
+        Moyennes/coeffs connus, arrondi au dixième.
+      </details>
     </div>
   )
 }
@@ -824,7 +814,7 @@ function SubjectDetail({ subject, onBack, lastSync, onRefresh, loading }) {
     <div className="windows-container" style={{ flexDirection: 'column', minHeight: '100vh' }}>
       <Header onRefresh={onRefresh} lastSync={lastSync} loading={loading} />
       <div className="app-page-title">
-        <button type="button" className="edp-btn-ghost" onClick={onBack} aria-label="Retour à toutes les notes">Retour aux notes</button>
+        <button type="button" className="edp-btn-ghost" onClick={onBack} aria-label="Retour aux notes">Retour</button>
         <SubjectAvatar name={subject.name} size={44} />
         <div style={{ minWidth: 0, flex: 1 }}>
           <h1>{subject.name}</h1>
@@ -845,7 +835,7 @@ function SubjectDetail({ subject, onBack, lastSync, onRefresh, loading }) {
               <span style={{ fontSize: 'var(--font-size-20)', color: 'rgb(var(--text-color-alt))' }}>/20</span>
               {subject.classAverage != null && (
                 <span style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))' }}>
-                  Moyenne de classe : {formatNumber(subject.classAverage)}/20
+                  Classe : {formatNumber(subject.classAverage)}/20
                 </span>
               )}
             </div>
@@ -853,7 +843,7 @@ function SubjectDetail({ subject, onBack, lastSync, onRefresh, loading }) {
               <div style={{ marginTop: 12, display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))' }}>
                 {min != null && <span>Min : <strong style={{ color: 'rgb(var(--color-very-bad))' }}>{formatNumber(min)}</strong></span>}
                 {max != null && <span>Max : <strong style={{ color: 'rgb(var(--color-good))' }}>{formatNumber(max)}</strong></span>}
-                <span>Note la plus récente : <strong>{formatDate(grades[grades.length - 1]?.date)}</strong></span>
+                <span>Dernière : <strong>{formatDate(grades[grades.length - 1]?.date)}</strong></span>
               </div>
             )}
             <p style={{ marginTop: 8, fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))' }}>
@@ -872,10 +862,10 @@ function SubjectDetail({ subject, onBack, lastSync, onRefresh, loading }) {
         )}
 
         <Window>
-          <WindowHeader><h2><IconBook size={18} /> Toutes les notes</h2></WindowHeader>
+          <WindowHeader><h2><IconBook size={18} /> Notes</h2></WindowHeader>
           <WindowContent>
             {grades.length === 0 ? (
-              <EmptyState icon={null} title="Pas encore de note" description="Aucune note publiée dans cette matière sur la période." />
+              <EmptyState icon={null} title="Aucune note" />
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="grades-table" style={{ minWidth: 480 }}>

@@ -129,7 +129,7 @@ export default function Dashboard() {
       refetchDiscussions(),
     ])
     setLastSync(new Date().toISOString())
-    addToast({ type: 'success', title: 'Tableau de bord actualisé' })
+    addToast({ type: 'success', title: 'Actualisé' })
   }
 
   useEffect(() => {
@@ -210,7 +210,7 @@ export default function Dashboard() {
       ) : null}
 
       {loading && !error ? (
-        <div className="windows-layout d-column" role="status" aria-label="Chargement du tableau de bord">
+        <div className="windows-layout d-column" role="status" aria-label="Chargement">
           <Window><WindowContent><LoadingBlock lines={4} /></WindowContent></Window>
           <div className="windows-layout d-row">
             <Window><WindowContent><LoadingBlock lines={4} /></WindowContent></Window>
@@ -250,7 +250,7 @@ export default function Dashboard() {
             <div className="dashboard-col dashboard-col-primary">
               <Window className="window-fit-content">
                 <WindowHeader>
-                  <h2><IconClipboard size={18} /> Cahier de texte</h2>
+                  <h2><IconClipboard size={18} /> Cahier</h2>
                   {overdueHomeworks.length > 0 ? (
                     <span
                       style={{
@@ -286,26 +286,26 @@ function TodayHero({ todayLessons, focusLesson, now }) {
 
   let kicker = null
   if (focusLesson && isCurrent) {
-    kicker = `En cours · jusqu'à ${formatTime(focusLesson.end)}`
+    kicker = `En cours · fin ${formatTime(focusLesson.end)}`
   } else if (focusLesson && focusIsToday) {
-    kicker = `Prochain cours · ${relativeUntil(focusStart, now)}`
+    kicker = relativeUntil(focusStart, now)
   } else if (focusLesson && todayLessons.length > 0) {
-    kicker = `Journée terminée · reprise ${dayLabel(focusStart, todayStart)}`
+    kicker = `Reprise ${dayLabel(focusStart, todayStart)}`
   } else if (focusLesson) {
-    kicker = `Aucun cours aujourd'hui · reprise ${dayLabel(focusStart, todayStart)}`
+    kicker = `Reprise ${dayLabel(focusStart, todayStart)}`
   }
 
   const subject = focusLesson
     ? (focusLesson.subject || 'Cours')
-    : (todayLessons.length > 0 ? 'Journée terminée' : "Aucun cours aujourd'hui")
+    : (todayLessons.length > 0 ? 'Terminé' : 'Libre')
   const meta = focusLesson
     ? [focusLesson.teacher, focusLesson.classroom].filter(Boolean).join(' · ')
-    : 'Aucun cours dans les 7 prochains jours.'
+    : ''
 
   return (
     <section className="today-hero animate-fade-in" aria-labelledby="today-hero-title">
       <div className="today-hero-top">
-        <h1 className="today-hero-eyebrow" id="today-hero-title">{focusIsToday || !focusLesson ? "Aujourd'hui" : 'Prochain cours'}</h1>
+        <h1 className="today-hero-eyebrow" id="today-hero-title">{focusIsToday || !focusLesson ? "Aujourd'hui" : 'Prochain'}</h1>
         <span className="today-hero-date">
           {formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' })}
         </span>
@@ -357,7 +357,7 @@ function TodayHero({ todayLessons, focusLesson, now }) {
 
       <div className="today-hero-foot">
         <Link to="/timetable" className="today-hero-link">
-          <IconCalendar size={16} /> Emploi du temps
+          <IconCalendar size={16} /> Planning
         </Link>
         <Link to="/homeworks" className="today-hero-link is-ghost">
           <IconClipboard size={16} /> Devoirs
@@ -378,12 +378,11 @@ function UrgentStrip({ tomorrowHomeworks, unreadCount, cancelledToday }) {
       key: 'homeworks',
       content: (
         <>
-          <strong>{count} devoir{pluralize(count, '', 's')} pour demain</strong>
-          {' '}pas encore fait{pluralize(count, '', 's')}
+          <strong>{count} devoir{pluralize(count, '', 's')} demain</strong>
           {shown ? ` · ${shown}${subjectNames.length > 3 ? '…' : ''}` : ''}
         </>
       ),
-      actionLabel: 'Voir les devoirs',
+      actionLabel: 'Voir', ariaLabel: 'Voir les devoirs',
       to: '/homeworks',
     })
   }
@@ -395,15 +394,15 @@ function UrgentStrip({ tomorrowHomeworks, unreadCount, cancelledToday }) {
       content: cancelledToday.length === 1 ? (
         <>
           <strong>{first.subject || 'Cours'} annulé</strong>
-          {' '}aujourd'hui à {formatTime(first.start)}
+          {' '}· {formatTime(first.start)}
         </>
       ) : (
         <>
           <strong>{cancelledToday.length} cours annulés</strong>
-          {' '}aujourd'hui · {cancelledToday.map((lesson) => lesson.subject || 'Cours').join(', ')}
+          {' '}· {cancelledToday.map((lesson) => lesson.subject || 'Cours').join(', ')}
         </>
       ),
-      actionLabel: "Voir l'emploi du temps",
+      actionLabel: 'Voir', ariaLabel: "Voir l'emploi du temps",
       to: '/timetable',
     })
   }
@@ -416,7 +415,7 @@ function UrgentStrip({ tomorrowHomeworks, unreadCount, cancelledToday }) {
           {unreadCount} message{pluralize(unreadCount, '', 's')} non lu{pluralize(unreadCount, '', 's')}
         </strong>
       ),
-      actionLabel: 'Ouvrir la messagerie',
+      actionLabel: 'Ouvrir', ariaLabel: 'Ouvrir la messagerie',
       to: '/messaging',
     })
   }
@@ -424,7 +423,7 @@ function UrgentStrip({ tomorrowHomeworks, unreadCount, cancelledToday }) {
   if (items.length === 0) return null
 
   return (
-    <section className="urgent-strip" aria-label="Points urgents">
+    <section className="urgent-strip" aria-label="Urgent">
       <IconAlert size={18} />
       {items.map((item, idx) => (
         <span key={item.key}>
@@ -433,7 +432,7 @@ function UrgentStrip({ tomorrowHomeworks, unreadCount, cancelledToday }) {
         </span>
       ))}
       {items.map((item) => (
-        <Link key={`${item.key}-action`} to={item.to}>
+        <Link key={`${item.key}-action`} to={item.to} aria-label={item.ariaLabel}>
           {item.actionLabel} <IconChevronRight size={14} />
         </Link>
       ))}
@@ -450,12 +449,11 @@ function DemainCard({ lessons, homeworks, now }) {
       <section className="demain-card animate-fade-in" aria-labelledby="demain-title">
         <div className="demain-head">
           <h2 className="demain-title" id="demain-title">
-            Prochains jours <span className="hl">en 10 secondes</span>
+            <span className="hl">Demain</span>
           </h2>
         </div>
         <p style={{ margin: 0, fontSize: 'var(--font-size-15)', lineHeight: 1.55 }}>
-          Aucun jour de cours dans les 7 prochains jours récupérés.
-          Rien à préparer de ce côté-là pour le moment.
+          Aucun cours (7 j).
         </p>
       </section>
     )
@@ -478,7 +476,7 @@ function DemainCard({ lessons, homeworks, now }) {
     if (lesson.isCancelled) {
       items.push(`${lesson.subject || 'Cours'} annulé (${formatTime(lesson.start)})`)
     } else if (lesson.isExempted) {
-      items.push(`${lesson.subject || 'Cours'} : dispense signalée (${formatTime(lesson.start)})`)
+      items.push(`${lesson.subject || 'Cours'} : dispense (${formatTime(lesson.start)})`)
     }
     const room = roomChangeLabel(lesson)
     if (room) items.push(room)
@@ -491,7 +489,7 @@ function DemainCard({ lessons, homeworks, now }) {
     <section className="demain-card animate-fade-in" aria-labelledby="demain-title">
       <div className="demain-head">
         <h2 className="demain-title" id="demain-title">
-          <span className="hl">{label}</span> en 10 secondes
+          <span className="hl">{label}</span>
         </h2>
         <span style={{ color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', fontWeight: 600 }}>
           {formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -500,43 +498,41 @@ function DemainCard({ lessons, homeworks, now }) {
 
       <div className="demain-grid">
         <div className="demain-block">
-          <h3>Premier cours</h3>
+          <h3>Début</h3>
           {firstLesson ? (
             <ul>
               <li><span className="demain-big">{formatTime(firstLesson.start)}</span></li>
               <li>
                 <strong>{firstLesson.subject || 'Cours'}</strong>
-                {firstLesson.classroom ? <span>· salle {firstLesson.classroom}</span> : null}
+                {firstLesson.classroom ? <span>· {firstLesson.classroom}</span> : null}
               </li>
               {firstLesson.teacher ? <li>{firstLesson.teacher}</li> : null}
             </ul>
           ) : (
-            <ul><li>Tous les cours de ce jour sont annulés.</li></ul>
+            <ul><li>Tous annulés.</li></ul>
           )}
         </div>
 
         <div className="demain-block">
-          <h3>À rendre</h3>
+          <h3>Rendre</h3>
           {pendingBySubject.length > 0 ? (
             <ul>
               {pendingBySubject.map(([subject, count]) => (
                 <li key={subject}>
                   <strong>{subject}</strong>
-                  {count > 1 ? <span>· {count} devoirs</span> : null}
+                  {count > 1 ? <span>· ×{count}</span> : null}
                 </li>
               ))}
             </ul>
           ) : (
             <ul>
-              <li>{dayHomeworks.length > 0
-                ? 'Tout est coché pour ce jour.'
-                : 'Rien à rendre ce jour-là.'}</li>
+              <li>{dayHomeworks.length > 0 ? 'Fait.' : 'Rien.'}</li>
             </ul>
           )}
         </div>
 
         <div className="demain-block">
-          <h3>Contrôles détectés</h3>
+          <h3>Contrôles</h3>
           {controls.length > 0 ? (
             <ul>
               {controls.map((control) => (
@@ -547,7 +543,7 @@ function DemainCard({ lessons, homeworks, now }) {
               ))}
             </ul>
           ) : (
-            <ul><li>Aucun contrôle repéré pour ce jour.</li></ul>
+            <ul><li>Aucun</li></ul>
           )}
         </div>
 
@@ -560,12 +556,12 @@ function DemainCard({ lessons, homeworks, now }) {
               ))}
             </ul>
           ) : (
-            <ul><li>Aucun changement signalé : journée comme prévu.</li></ul>
+            <ul><li>Aucun</li></ul>
           )}
         </div>
 
         <div className="demain-block">
-          <h3>Dans ton sac</h3>
+          <h3>Sac</h3>
           {bagSuggestions.length > 0 ? (
             <ul>
               {bagSuggestions.map((suggestion) => (
@@ -573,11 +569,8 @@ function DemainCard({ lessons, homeworks, now }) {
               ))}
             </ul>
           ) : (
-            <ul><li>Rien de spécial : ton sac habituel suffit.</li></ul>
+            <ul><li>Habituel.</li></ul>
           )}
-          <p style={{ margin: '8px 0 0', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-12)', lineHeight: 1.45 }}>
-            Suggestions déduites des matières du jour, pas une consigne du prof.
-          </p>
         </div>
       </div>
     </section>
@@ -596,12 +589,12 @@ function WeekCharge({ lessons, homeworks, now }) {
   )
   const score = pending.length + controls.length * 2
   const label = score <= 2
-    ? 'Semaine légère'
+    ? 'Légère'
     : score <= 6
-      ? 'Semaine normale'
+      ? 'Normale'
       : score <= 11
-        ? 'Semaine chargée'
-        : 'Semaine infernale'
+        ? 'Chargée'
+        : 'Infernale'
   const fillClass = score >= 12 ? 'charge-fill is-max' : score >= 7 ? 'charge-fill is-high' : 'charge-fill'
   const fillWidth = Math.min(100, Math.round((score / 14) * 100))
 
@@ -623,7 +616,7 @@ function WeekCharge({ lessons, homeworks, now }) {
   return (
     <Window>
       <WindowHeader>
-        <h2>Charge de la semaine</h2>
+        <h2>Charge</h2>
         <span style={{ fontWeight: 750, whiteSpace: 'nowrap' }}>{label}</span>
       </WindowHeader>
       <WindowContent>
@@ -632,22 +625,22 @@ function WeekCharge({ lessons, homeworks, now }) {
           <p style={{ margin: 0, paddingBottom: 4, fontSize: 'var(--font-size-14)', lineHeight: 1.5 }}>
             {heaviest.load > 0 ? (
               <>
-                Jour le plus chargé :{' '}
+                Pic :{' '}
                 <strong>{formatDate(heaviest.date, { weekday: 'long', day: 'numeric', month: 'short' })}</strong>
-                {' '}({heaviest.pending} devoir{pluralize(heaviest.pending, '', 's')} non fait{pluralize(heaviest.pending, '', 's')}
+                {' '}· {heaviest.pending} devoir{pluralize(heaviest.pending, '', 's')}
                 {heaviest.controls > 0
-                  ? `, ${heaviest.controls} contrôle${pluralize(heaviest.controls, '', 's')}`
-                  : ''}).
+                  ? ` · ${heaviest.controls} DS`
+                  : ''}
               </>
             ) : (
-              'Aucun jour chargé : rien en attente sur les 7 prochains jours.'
+              'Rien en attente (7 j).'
             )}
           </p>
         </div>
         <div
           className="charge-bar"
           role="progressbar"
-          aria-label="Charge de la semaine"
+          aria-label="Charge"
           aria-valuemin={0}
           aria-valuemax={14}
           aria-valuenow={Math.min(score, 14)}
@@ -656,11 +649,10 @@ function WeekCharge({ lessons, homeworks, now }) {
         >
           <div className={fillClass} style={{ width: `${fillWidth}%` }} />
         </div>
-        <p style={{ margin: '12px 0 0', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', lineHeight: 1.55 }}>
-          Score transparent : {pending.length} devoir{pluralize(pending.length, '', 's')} non fait{pluralize(pending.length, '', 's')}
-          {' '}+ 2 points par contrôle repéré ({controls.length}), sur les 7 prochains jours,
-          retards comptés aujourd'hui.
-        </p>
+        <details style={{ marginTop: 12, color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', lineHeight: 1.55 }}>
+          <summary>Détail</summary>
+          {pending.length} devoir{pluralize(pending.length, '', 's')} + 2/DS ({controls.length}), 7 j, retards inclus.
+        </details>
       </WindowContent>
     </Window>
   )
@@ -679,22 +671,22 @@ function DsWatch({ lessons, homeworks, now }) {
   const [next, ...others] = upcoming
   const msLeft = next.date.getTime() - now.getTime()
   let countdown
-  if (next.dayDiff === 0) countdown = "C'est aujourd'hui"
-  else if (next.dayDiff === 1) countdown = "C'est demain"
+  if (next.dayDiff === 0) countdown = "Aujourd'hui"
+  else if (next.dayDiff === 1) countdown = "Demain"
   else countdown = `Dans ${next.dayDiff} jours`
   if (msLeft > 0) {
     const totalHours = Math.floor(msLeft / 3600000)
     const days = Math.floor(totalHours / 24)
     const hours = totalHours % 24
     countdown += days > 0
-      ? ` · environ ${days} j et ${hours} h`
-      : ` · environ ${totalHours} h`
+      ? ` · ~${days} j ${hours} h`
+      : ` · ~${totalHours} h`
   }
 
   return (
     <Window>
       <WindowHeader>
-        <h2>Veille de DS</h2>
+        <h2>DS</h2>
         <span style={{ color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', fontWeight: 600, whiteSpace: 'nowrap' }}>
           {formatDate(next.date, { weekday: 'long', day: 'numeric', month: 'long' })}
         </span>
@@ -704,14 +696,10 @@ function DsWatch({ lessons, homeworks, now }) {
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <p className="demain-big" style={{ margin: 0 }}>{next.subject}</p>
             <p style={{ margin: '10px 0 0', fontSize: 'var(--font-size-15)', lineHeight: 1.55 }}>
-              <strong>{countdown}.</strong>{' '}
-              Contrôle {controlSourceLabel(next)}.
+              <strong>{countdown}</strong> · {controlSourceLabel(next)}
               {others.length > 0
-                ? ` Aussi repéré${pluralize(others.length, '', 's')} : ${others.map((control) => `${control.subject} ${schoolDayLabel(startOfDay(control.date), todayStart).toLowerCase()}`).join(', ')}.`
+                ? ` · Aussi : ${others.map((control) => `${control.subject} ${schoolDayLabel(startOfDay(control.date), todayStart).toLowerCase()}`).join(', ')}`
                 : ''}
-            </p>
-            <p style={{ margin: '8px 0 0', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', lineHeight: 1.55 }}>
-              Une session de 25 minutes vaut mieux qu'une soirée à stresser devant le cahier fermé.
             </p>
           </div>
           <Pomodoro key={`${next.subject}-${next.date.getTime()}`} subject={next.subject} />
@@ -767,12 +755,12 @@ function Pomodoro({ subject }) {
   const minutes = Math.floor(secondsLeft / 60)
   const seconds = secondsLeft % 60
   const status = running
-    ? `Session de ${subject} en cours.`
+    ? `${subject} en cours`
     : secondsLeft === 0
-      ? 'Session terminée. Pause de 5 minutes, puis tu repars si besoin.'
+      ? 'Terminé · pause 5 min'
       : secondsLeft < SESSION_SECONDS
-        ? 'Session en pause.'
-        : 'Prêt quand tu l\'es : 25 minutes, puis une vraie pause.'
+        ? 'En pause'
+        : 'Prêt ?'
 
   return (
     <div style={{ flex: '0 1 320px', minWidth: 'min(100%, 260px)' }}>
@@ -795,7 +783,7 @@ function Pomodoro({ subject }) {
           Pause
         </button>
         <button type="button" className="edp-btn-ghost" onClick={handleReset}>
-          Réinitialiser
+          Reset
         </button>
       </div>
     </div>
@@ -808,13 +796,12 @@ function CommonGapsPrototype({ lessons, now }) {
   return (
     <Window>
       <WindowHeader>
-        <h2>Trous communs</h2>
-        <span className="proto-badge">Prototype démo</span>
+        <h2>Trous</h2>
+        <span className="proto-badge">Démo</span>
       </WindowHeader>
       <WindowContent>
         <p style={{ margin: 0, fontSize: 'var(--font-size-14)', lineHeight: 1.55 }}>
-          <strong>Nino, 2de 4 — emploi du temps fictif</strong>, généré pour la démo
-          en décalant et en retirant certains de tes cours. Ce n'est pas un vrai pote connecté.
+          <strong>Nino, 2de 4</strong> · fictif
         </p>
         {slots.length > 0 ? (
           <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -828,22 +815,20 @@ function CommonGapsPrototype({ lessons, now }) {
                   {formatTimeRange(slot.start, slot.end)}
                 </span>
                 <span style={{ color: 'rgb(var(--text-color-alt))' }}>
-                  · {formatDuration(slot.end - slot.start)} libres en commun
+                  · {formatDuration(slot.end - slot.start)}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
           <p style={{ margin: '14px 0 0', fontSize: 'var(--font-size-14)', lineHeight: 1.55 }}>
-            Aucun trou commun d'au moins 45 minutes dans cette simulation
-            sur les jours de cours récupérés.
+            Aucun trou ≥ 45 min.
           </p>
         )}
-        <p style={{ margin: '14px 0 0', color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', lineHeight: 1.55 }}>
-          Dans la vraie version : partage en opt-in, avec le consentement des deux,
-          emploi du temps seulement — aucun échange de notes ni de moyennes.
-          Ici, rien n'est partagé.
-        </p>
+        <details style={{ marginTop: 14, color: 'rgb(var(--text-color-alt))', fontSize: 'var(--font-size-13)', lineHeight: 1.55 }}>
+          <summary>Vraie version</summary>
+          Opt-in des deux, planning seul, jamais notes/moyennes. Ici : rien partagé.
+        </details>
       </WindowContent>
     </Window>
   )
@@ -853,7 +838,7 @@ function LastGrades({ grades, overallAvg, subjects }) {
   return (
     <Window>
       <WindowHeader>
-        <h2><IconChart size={18} /> Dernières notes</h2>
+        <h2><IconChart size={18} /> Récents</h2>
         <ShareProgressButton subjects={subjects} overallAvg={overallAvg} />
       </WindowHeader>
       <WindowContent>
@@ -861,7 +846,7 @@ function LastGrades({ grades, overallAvg, subjects }) {
           <div className="d2-last-grades">
             <div className="d2-last-grades-summary">
               <div>
-                <span className="d2-eyebrow">Moyenne générale</span>
+                <span className="d2-eyebrow">Moyenne</span>
                 <span className="d2-average">{overallAvg != null ? formatNumber(overallAvg) : '—'}</span>
                 <span className="d2-outof">/20</span>
               </div>
@@ -879,15 +864,14 @@ function LastGrades({ grades, overallAvg, subjects }) {
               ))}
             </div>
             <Link to="/grades" className="d2-ghost-btn">
-              Toutes les notes <IconChevronRight size={14} />
+              Toutes <IconChevronRight size={14} />
             </Link>
           </div>
         ) : (
           <EmptyState
             icon={null}
-            title="Aucune note récente"
-            description="Rien à afficher pour la période en cours."
-            action={<Link to="/grades" className="edp-btn-ghost">Aller dans les notes</Link>}
+            title="Aucune note"
+            action={<Link to="/grades" className="edp-btn-ghost">Notes</Link>}
           />
         )}
       </WindowContent>
@@ -954,9 +938,8 @@ function Notebook({ homeworks }) {
       <div style={{ padding: 'clamp(14px, 1.8vw, 20px)' }}>
         <EmptyState
           icon={null}
-          title="Aucun devoir à venir"
-          description="Rien de planifié dans le cahier de texte."
-          action={<Link to="/homeworks" className="edp-btn-ghost">Voir tous les devoirs</Link>}
+          title="Aucun devoir"
+          action={<Link to="/homeworks" className="edp-btn-ghost">Voir</Link>}
         />
       </div>
     )
@@ -1009,9 +992,6 @@ function Notebook({ homeworks }) {
               <span className="d2-notebook-details-date">
                 {formatDate(selectedDayData.date, { weekday: 'long', day: 'numeric', month: 'long' })}
               </span>
-              <span className="d2-notebook-details-count">
-                {selectedDayData.items.length} devoir{pluralize(selectedDayData.items.length, '', 's')}
-              </span>
             </div>
             <div className="d2-notebook-details-list">
               {selectedDayData.items.map((hw) => (
@@ -1021,7 +1001,7 @@ function Notebook({ homeworks }) {
           </>
         ) : (
           <div className="d2-notebook-details-empty">
-            Aucun devoir pour ce jour
+            Aucun
           </div>
         )}
       </div>
@@ -1048,7 +1028,7 @@ function NotebookHomework({ homework }) {
     }
   }, [homework.id, isDone])
 
-  const subject = homework.subject || 'Sans matière'
+  const subject = homework.subject || '—'
 
   return (
     <div className={`d2-notebook-hw${isDone ? ' is-done' : ''}`}>
@@ -1154,7 +1134,7 @@ function detectControls(lessons, homeworks) {
   }
   homeworks.forEach((homework) => {
     if (homework.forDate && isControlHomework(homework)) {
-      add(homework.subject || 'Sans matière', new Date(homework.forDate), 'cahier')
+      add(homework.subject || '—', new Date(homework.forDate), 'cahier')
     }
   })
   lessons.forEach((lesson) => {
@@ -1167,16 +1147,16 @@ function detectControls(lessons, homeworks) {
 
 function controlSourceLabel(control) {
   if (control.sources.has('edt') && control.sources.has('cahier')) {
-    return "dans l'emploi du temps et le cahier de texte"
+    return "vu planning + cahier"
   }
-  if (control.sources.has('edt')) return "marqué DS dans l'emploi du temps"
-  return 'repéré dans le cahier de texte'
+  if (control.sources.has('edt')) return 'vu planning'
+  return 'vu cahier'
 }
 
 function countBySubject(homeworks) {
   const counts = new Map()
   homeworks.forEach((homework) => {
-    const subject = homework.subject || 'Sans matière'
+    const subject = homework.subject || '—'
     counts.set(subject, (counts.get(subject) || 0) + 1)
   })
   return [...counts.entries()]
@@ -1194,8 +1174,8 @@ function roomChangeLabel(lesson) {
     || (typeof lesson.status === 'string' && /room|salle/i.test(lesson.status))
   if (flagged) {
     return lesson.classroom
-      ? `${subject} : changement de salle signalé (salle ${lesson.classroom})`
-      : `${subject} : changement de salle signalé`
+      ? `${subject} : salle ${lesson.classroom}`
+      : `${subject} : salle changée`
   }
   return null
 }
@@ -1206,14 +1186,14 @@ function bagSuggestionsFor(activeLessons, dayHomeworks, controls) {
   const suggestions = []
 
   if (normalized.some((s) => s === 'eps' || s.includes('education physique'))) {
-    suggestions.push('Tenue de sport (EPS)')
+    suggestions.push('Tenue EPS')
   }
   const calculatorSubjects = subjects.filter((subject) => {
     const s = normalizeText(subject)
     return s.includes('mathematiques') || s.includes('physique')
   })
   if (calculatorSubjects.length > 0) {
-    suggestions.push(`Calculatrice (${calculatorSubjects.join(', ')})`)
+    suggestions.push('Calculatrice')
   }
   const tpHomework = dayHomeworks.find((homework) => {
     const subject = normalizeText(homework.subject)
@@ -1221,13 +1201,13 @@ function bagSuggestionsFor(activeLessons, dayHomeworks, controls) {
       && /\btp\b/.test(normalizeText(homework.description))
   })
   if (tpHomework) {
-    suggestions.push(`Blouse (TP de ${tpHomework.subject})`)
+    suggestions.push('Blouse TP')
   }
   if (normalized.some((s) => s.includes('arts plastiques'))) {
-    suggestions.push("Matériel d'arts plastiques")
+    suggestions.push("Arts plastiques")
   }
   if (controls.length > 0) {
-    suggestions.push('Trousse complète pour le contrôle')
+    suggestions.push('Trousse')
   }
   return suggestions
 }

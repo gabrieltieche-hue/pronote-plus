@@ -78,12 +78,7 @@ export default function VieScolaire() {
     <PageShell>
       <Header onRefresh={handleRefresh} lastSync={lastSync} loading={loading} />
 
-      <PageHeader
-        title="Vie scolaire"
-        description={!loading && !error && unjustified > 0
-          ? `${unjustified} absence${unjustified > 1 ? 's' : ''} non justifiée${unjustified > 1 ? 's' : ''}.`
-          : undefined}
-      />
+      <PageHeader title="Vie scolaire" />
 
       {!loading && !error && (
       <div className="stat-cards-grid" style={{ marginBottom: 16 }}>
@@ -95,7 +90,7 @@ export default function VieScolaire() {
           icon={<IconWarning size={18} />}
         />
         <StatCard
-          label="Heures d'absence"
+          label="Durée absences"
           value={formatDurationMinutes(absMin)}
           color="rgb(var(--color-bad))"
           icon={<IconClock size={18} />}
@@ -119,7 +114,7 @@ export default function VieScolaire() {
 
       <Tabs tabs={tabsWithCount} value={activeTab} onChange={setActiveTab} />
 
-      {loading && <LoadingCenter message="Chargement de la vie scolaire..." />}
+      {loading && <LoadingCenter message="Chargement…" />}
 
       {error && !loading && (
         <Window>
@@ -162,7 +157,7 @@ function AbsenceList({ items }) {
     })
   }, [items])
   if (!items.length) {
-    return <EmptyState icon={null} title="Aucune absence" description="Rien d’enregistré sur la période." />
+    return <EmptyState icon={null} title="Aucune absence" />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -201,7 +196,7 @@ function AbsenceCard({ absence }) {
         {formatAbsenceDateRange(absence.startDate, absence.endDate)}
       </div>
       {absence.reason && !absence.isReasonUnknown && (
-        <p className="hw-desc">Motif : {absence.reason}</p>
+        <p className="hw-desc">{absence.reason}</p>
       )}
       {absence.isReasonUnknown && (
         <p className="hw-desc" style={{ color: 'rgb(var(--text-color-alt))', fontStyle: 'italic' }}>
@@ -210,7 +205,7 @@ function AbsenceCard({ absence }) {
       )}
       {absence.shouldParentsJustify && (
         <p className="hw-desc" style={{ color: 'rgb(var(--color-very-bad))', fontSize: 'var(--font-size-12)' }}>
-          Justificatif parental requis
+          Justificatif requis
         </p>
       )}
     </div>
@@ -219,7 +214,7 @@ function AbsenceCard({ absence }) {
 
 function DelayList({ items }) {
   if (!items.length) {
-    return <EmptyState icon={null} title="Aucun retard" description="Rien d’enregistré sur la période." />
+    return <EmptyState icon={null} title="Aucun retard" />
   }
   const grouped = groupByDate(items, 'date')
   return (
@@ -237,13 +232,13 @@ function DelayList({ items }) {
             {list.map((d, i) => (
               <div key={d.id || i} className="hw-card" style={{ borderLeftColor: d.justified ? 'rgb(var(--color-good))' : 'rgb(var(--color-average))' }}>
                 <div className="hw-head">
-                  <span className="hw-subject">Retard {d.justified ? 'justifié' : 'non justifié'}</span>
+                  <span className="hw-subject">{d.justified ? 'Justifié' : 'Non justifié'}</span>
                   {typeof d.minutes === 'number' && d.minutes > 0 && (
                     <span className="hw-date">{formatDurationMinutes(d.minutes)}</span>
                   )}
                 </div>
                 {d.reason && !d.isReasonUnknown && (
-                  <p className="hw-desc">Motif : {d.reason}</p>
+                  <p className="hw-desc">{d.reason}</p>
                 )}
                 {d.isReasonUnknown && (
                   <p className="hw-desc" style={{ color: 'rgb(var(--text-color-alt))', fontStyle: 'italic' }}>
@@ -252,12 +247,12 @@ function DelayList({ items }) {
                 )}
                 {d.justification && typeof d.justification === 'string' && (
                   <p className="hw-desc" style={{ color: 'rgb(var(--text-color-alt))' }}>
-                    Justification : {d.justification}
+                    {d.justification}
                   </p>
                 )}
                 {d.shouldParentsJustify && (
                   <p className="hw-desc" style={{ color: 'rgb(var(--color-very-bad))', fontSize: 'var(--font-size-12)' }}>
-                    Justificatif parental requis
+                    Justificatif requis
                   </p>
                 )}
               </div>
@@ -276,7 +271,7 @@ function PunishmentList({ items }) {
     return db - da
   }), [items])
   if (!items.length) {
-    return <EmptyState icon={null} title="Aucune sanction" description="Rien d’enregistré sur la période." />
+    return <EmptyState icon={null} title="Aucune sanction" />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -302,14 +297,14 @@ function PunishmentList({ items }) {
             </div>
           </div>
           {p.reasons && p.reasons.length > 0 && (
-            <p className="hw-desc">Motif{pluralize(p.reasons.length, '', 's')} : {p.reasons.join(', ')}</p>
+            <p className="hw-desc">{p.reasons.join(', ')}</p>
           )}
           {p.circumstances && (
             <p className="hw-desc" style={{ color: 'rgb(var(--text-color-alt))' }}>{p.circumstances}</p>
           )}
           {p.workToDo && (
             <p className="hw-desc" style={{ color: 'rgb(var(--text-color-alt))' }}>
-              <strong>Travail à faire :</strong> {p.workToDo}
+              <strong>À faire :</strong> {p.workToDo}
             </p>
           )}
         </div>
@@ -325,7 +320,7 @@ function ObservationList({ items }) {
     return db - da
   }), [items])
   if (!items.length) {
-    return <EmptyState icon={null} title="Aucune observation" description="Rien d’enregistré sur la période." />
+    return <EmptyState icon={null} title="Aucune observation" />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -350,6 +345,3 @@ function ObservationList({ items }) {
   )
 }
 
-function pluralize(n, sing, plur) {
-  return n > 1 ? plur : sing
-}

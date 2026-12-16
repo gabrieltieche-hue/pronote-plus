@@ -28,7 +28,7 @@ export default function Settings() {
 
   function updatePref(key, value) {
     updatePrefs({ [key]: value })
-    addToast({ type: 'success', title: 'Préférence enregistrée' })
+    addToast({ type: 'success', title: 'Enregistré' })
   }
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function Settings() {
           <div className="settings-stack">
             <Window>
               <WindowHeader>
-                <h2><IconUser size={18} /> Mon compte</h2>
+                <h2><IconUser size={18} /> Compte</h2>
               </WindowHeader>
               <WindowContent>
                 {loading && !user && <LoadingBlock lines={4} />}
@@ -79,7 +79,7 @@ export default function Settings() {
                       <Row label="Nom" value={user.name} />
                       <Row label="Classe" value={user.class} />
                       <Row label="Établissement" value={user.establishment} />
-                      <Row label="Type de compte" value={user.kind === 'parent' ? 'Parent' : 'Élève'} />
+                      <Row label="Type" value={user.kind === 'parent' ? 'Parent' : 'Élève'} />
                     </div>
                   </>
                 )}
@@ -114,7 +114,6 @@ export default function Settings() {
                 <div style={{ marginTop: 12 }}>
                   <ToggleSwitch
                     label="Réduire les animations"
-                    description="Transitions et animations coupées."
                     checked={!!prefs.reduceMotion}
                     onChange={(v) => updatePref('reduceMotion', v)}
                   />
@@ -128,20 +127,17 @@ export default function Settings() {
               </WindowHeader>
               <WindowContent>
                 <ToggleSwitch
-                  label="Afficher la moyenne générale"
-                  description="Sur l’accueil et la page Notes."
+                  label="Moyenne générale"
                   checked={prefs.showOverallAverage !== false}
                   onChange={(v) => updatePref('showOverallAverage', v)}
                 />
                 <ToggleSwitch
-                  label="Afficher la moyenne de classe"
-                  description="Quand Pronote la communique."
+                  label="Moyenne de classe"
                   checked={prefs.showClassAverage !== false}
                   onChange={(v) => updatePref('showClassAverage', v)}
                 />
                 <ToggleSwitch
-                  label="Normaliser les notes sur /20"
-                  description="Les notes sur /10, /5… sont ramenées sur /20."
+                  label="Ramener les notes sur /20"
                   checked={prefs.normalizeGrades !== false}
                   onChange={(v) => updatePref('normalizeGrades', v)}
                 />
@@ -154,9 +150,9 @@ export default function Settings() {
                     className="edp-input"
                     style={{ maxWidth: 320 }}
                   >
-                    <option value="current">Période en cours</option>
-                    <option value="first">Première période</option>
-                    <option value="last">Dernière période</option>
+                    <option value="current">En cours</option>
+                    <option value="first">Première</option>
+                    <option value="last">Dernière</option>
                   </select>
                 </div>
               </WindowContent>
@@ -170,18 +166,16 @@ export default function Settings() {
               </WindowHeader>
               <WindowContent>
                 <ToggleSwitch
-                  label="Se souvenir de l'URL Pronote"
-                  description="L’adresse de ton Pronote est pré-remplie à la connexion."
+                  label="Mémoriser l’URL Pronote"
                   checked={prefs.rememberUrl !== false}
                   onChange={(v) => updatePref('rememberUrl', v)}
                 />
                 <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.6, margin: '14px 0 0' }}>
-                  Le mot de passe Pronote n’est jamais conservé en clair : il est chiffré côté serveur et ne sert
-                  qu’à synchroniser tes données pendant la session.
+                  Mot de passe chiffré côté serveur, jamais en clair.
                 </p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
                   <button type="button" className="edp-btn-ghost" onClick={handleReset}>
-                    Réinitialiser les préférences
+                    Réinitialiser
                   </button>
                   <button
                     type="button"
@@ -201,12 +195,9 @@ export default function Settings() {
               <WindowContent>
                 <div className="settings-summary">
                   <Row label="Version" value="0.3.2" />
-                  <Row label="Licence" value="MIT (open-source)" />
+                  <Row label="Licence" value="MIT" />
                   <Row label="Affiliation" value="Aucune avec Index Éducation" />
                 </div>
-                <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.6, margin: '14px 0 0' }}>
-                  Interface non officielle : les données viennent de ton compte Pronote.
-                </p>
               </WindowContent>
             </Window>
           </div>

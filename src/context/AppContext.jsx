@@ -36,7 +36,7 @@ const PROTECTED_PREFIXES = [
 function loadInitial() {
   let storedToken = null
   let user = null
-  let theme = 'light'
+  let theme = 'system'
   let prefs = { ...DEFAULT_PREFS }
 
   try { storedToken = localStorage.getItem(STORAGE_KEYS.token) || null } catch {}
@@ -108,7 +108,7 @@ export function AppProvider({ children }) {
     document.documentElement.classList.remove('dark', 'light')
     document.documentElement.classList.add(resolvedTheme)
     const meta = document.getElementById('theme-color-meta')
-    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#111416' : '#F6F8F9')
+    if (meta) meta.setAttribute('content', resolvedTheme === 'dark' ? '#000000' : '#F2F2F7')
   }, [resolvedTheme])
 
   useEffect(() => {

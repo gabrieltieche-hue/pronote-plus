@@ -11,7 +11,7 @@
     }
     document.documentElement.classList.add(t);
     var meta = document.getElementById('theme-color-meta');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0C1019' : '#F9F6EE');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#000000' : '#F2F2F7');
   } catch (e) {
     document.documentElement.classList.add('light');
   }

@@ -161,18 +161,18 @@ export default function Homeworks() {
       <PageHeader title="Devoirs">
         {!loading && !error && (
         <div className="stat-cards-grid">
-          <StatCard label="En retard" value={counts.past} sublabel={counts.past > 0 ? 'À faire en premier' : 'Rien en retard'} icon={<IconAlert size={18} />} color={counts.past > 0 ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))'} />
-          <StatCard label="Aujourd’hui" value={counts.today} sublabel={counts.today > 0 ? 'À rendre aujourd’hui' : 'Rien à rendre'} icon={<IconCalendar size={18} />} />
-          <StatCard label="Demain" value={counts.tomorrow} sublabel={counts.tomorrow > 0 ? 'À préparer ce soir' : 'Rien à rendre'} icon={<IconCalendar size={18} />} />
-          <StatCard label="À faire" value={counts.upcoming} sublabel="Au total, à venir" icon={<IconClipboard size={18} />} />
+          <StatCard label="En retard" value={counts.past} icon={<IconAlert size={18} />} color={counts.past > 0 ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))'} />
+          <StatCard label="Aujourd’hui" value={counts.today} icon={<IconCalendar size={18} />} />
+          <StatCard label="Demain" value={counts.tomorrow} icon={<IconCalendar size={18} />} />
+          <StatCard label="À faire" value={counts.upcoming} icon={<IconClipboard size={18} />} />
         </div>
         )}
       </PageHeader>
 
       {counts.past > 0 && filter !== 'past' && !loading && !error && (
         <div className="urgent-strip" role="status">
-          <span><strong>{counts.past} devoir{counts.past > 1 ? 's' : ''} en retard</strong> non fait{counts.past > 1 ? 's' : ''}.</span>
-          <button type="button" onClick={() => setFilter('past')}>Voir les retards</button>
+          <span><strong>{counts.past} en retard</strong></span>
+          <button type="button" onClick={() => setFilter('past')}>Voir</button>
         </div>
       )}
 
@@ -183,7 +183,7 @@ export default function Homeworks() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher un devoir ou une matière"
+            placeholder="Rechercher"
             aria-label="Rechercher dans les devoirs"
           />
         </div>
@@ -223,7 +223,7 @@ export default function Homeworks() {
           disabled={dates.length === 0}
           aria-pressed={view === 'day'}
         >
-          Jour par jour
+          Jour
         </button>
         {view === 'day' && dates.length > 0 && (
           <select
@@ -242,7 +242,7 @@ export default function Homeworks() {
         )}
       </div>
 
-      {loading && <LoadingCenter message="Chargement des devoirs..." />}
+      {loading && <LoadingCenter message="Chargement…" />}
 
       {error && !loading && (
         <Window>
@@ -257,7 +257,7 @@ export default function Homeworks() {
           <Window style={{ flex: 1 }}>
             <WindowHeader>
               <h2>
-                <IconClipboard size={18} /> {filter === 'upcoming' ? 'À faire' : filter === 'past' ? 'En retard' : filter === 'done' ? 'Terminés' : 'Tous les devoirs'}
+                <IconClipboard size={18} /> {filter === 'upcoming' ? 'À faire' : filter === 'past' ? 'En retard' : filter === 'done' ? 'Terminés' : 'Tous'}
               </h2>
             </WindowHeader>
             <WindowContent>
@@ -265,17 +265,10 @@ export default function Homeworks() {
                 <EmptyState
                   icon={null}
                   title={
-                    search.trim() || subjectFilter !== 'all' ? 'Aucun devoir ne correspond'
-                    : filter === 'done' ? 'Aucun devoir fait'
-                    : filter === 'past' ? 'Aucun devoir en retard'
-                    : filter === 'upcoming' ? 'Aucun devoir à rendre'
-                    : 'Aucun devoir'
-                  }
-                  description={
-                    search.trim() || subjectFilter !== 'all' ? 'Essaie un autre mot ou une autre matière.'
-                    : filter === 'past' ? 'Tout est à jour.'
-                    : filter === 'upcoming' ? 'Rien à rendre dans les prochaines semaines.'
-                    : 'Change d’onglet pour voir les autres devoirs.'
+                    search.trim() || subjectFilter !== 'all' ? 'Aucun résultat'
+                    : filter === 'done' ? 'Rien de fait'
+                    : filter === 'past' ? 'Rien en retard'
+                    : 'Rien à rendre'
                   }
                   action={(search.trim() || subjectFilter !== 'all') && (
                     <button
@@ -283,7 +276,7 @@ export default function Homeworks() {
                       className="edp-btn-ghost"
                       onClick={() => { setSearch(''); setSubjectFilter('all') }}
                     >
-                      Effacer la recherche et les filtres
+                      Effacer les filtres
                     </button>
                   )}
                 />
@@ -305,12 +298,7 @@ export default function Homeworks() {
                           textTransform: 'uppercase', letterSpacing: '0.05em',
                           display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
                         }}>
-                          {isToday && <span className="tt-active-badge">Aujourd’hui</span>}
-                          {isPast && !isToday && <span className="edp-pill" style={{ background: 'rgba(var(--color-very-bad), 0.18)', color: 'rgb(var(--color-very-bad))' }}>En retard</span>}
-                          <span>
-                            {formatDate(date.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })}
-                            {isPast && !isToday ? ` · ${formatRelative(date.toISOString())}` : ''}
-                          </span>
+                          <span>Sans date</span>
                         </h3>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                             {items.map((h) => <HomeworkCard key={h.id} homework={h} />)}
@@ -332,7 +320,6 @@ export default function Homeworks() {
                           textTransform: 'uppercase', letterSpacing: '0.05em',
                           display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
                         }}>
-                          {isToday && <span className="edp-pill">Aujourd'hui</span>}
                           {isPast && !isToday && <span style={{ color: 'rgb(var(--color-very-bad))' }}>En retard</span>}
                           <span>
                             {isToday ? "Aujourd'hui" : isPast ? formatRelative(date.toISOString()) : formatDate(date.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -390,7 +377,6 @@ function HomeworkCard({ homework }) {
             <div className="hw-subject" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               {homework.subject || 'Sans matière'}
               {isTest && <span className="edp-pill" style={{ background: 'rgba(var(--color-bad), 0.25)' }}>DS</span>}
-              {isDone && <span className="edp-pill" style={{ background: 'rgba(var(--color-good), 0.2)' }}>Fait</span>}
             </div>
             {homework.teacher && (
               <div style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))' }}>
@@ -422,7 +408,7 @@ function DayAgenda({ items, date }) {
         <strong>{items.length} devoir{items.length > 1 ? 's' : ''}</strong>
       </div>
       {items.length === 0 ? (
-        <EmptyState icon={null} title="Aucun devoir ce jour" description="Choisis un autre jour ou reviens à la liste." />
+        <EmptyState icon={null} title="Rien ce jour" />
       ) : (
         <div className="agenda-list">
           {items.map((item) => (

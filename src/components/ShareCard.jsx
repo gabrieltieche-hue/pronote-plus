@@ -12,11 +12,11 @@ import { cumulativeAverages, evolution } from '../utils/moyenne-vivante'
 // URL de la démo telle qu'elle figure dans README.md (pas de faux QR).
 const DEMO_URL = 'https://gabrieltieche-hue.github.io/pronote-plus/?demo=1'
 
-const INK = '#111827'
-const CREAM = '#F5F1E6'
-const HIGHLIGHT = '#FFD640'
-const PEN_LIGHT = '#82A8FF'
-const MARGIN_RED = 'rgba(220, 80, 70, 0.75)'
+const INK = '#000000'
+const CREAM = '#FFFFFF'
+const HIGHLIGHT = '#30D158'
+const PEN_LIGHT = '#0A84FF'
+const MARGIN_RED = 'rgba(255, 255, 255, 0.14)'
 
 function formatFr(value, decimals = 2) {
   if (value == null || !Number.isFinite(value)) return '—'
@@ -46,7 +46,7 @@ function drawShareCard(canvas, { average, series, evo }) {
   const left = 152
   const right = W - 120
 
-  // Fond encre + marge rouge du cahier.
+  // Fond noir système, courbe bleue (signature moyenne vivante).
   ctx.fillStyle = INK
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = MARGIN_RED
@@ -56,12 +56,12 @@ function drawShareCard(canvas, { average, series, evo }) {
 
   // Marque, en haut.
   ctx.fillStyle = HIGHLIGHT
-  ctx.font = '700 34px "Instrument Sans", system-ui, sans-serif'
+  ctx.font = '700 34px system-ui, -apple-system, sans-serif'
   ctx.fillText('P R O N O T E +', left, 168)
 
   // Moyenne en très gros.
-  ctx.fillStyle = 'rgba(245, 241, 230, 0.72)'
-  ctx.font = '600 44px "Instrument Sans", system-ui, sans-serif'
+  ctx.fillStyle = 'rgba(235, 235, 245, 0.72)'
+  ctx.font = '600 44px system-ui, -apple-system, sans-serif'
   ctx.fillText('Ma moyenne', left, 330)
 
   const avgText = formatFr(average, 2)
@@ -69,7 +69,7 @@ function drawShareCard(canvas, { average, series, evo }) {
   // quelle que soit la police réellement chargée.
   let avgSize = 300
   const setAvgFont = () => {
-    ctx.font = `800 ${avgSize}px "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif`
+    ctx.font = `800 ${avgSize}px system-ui, -apple-system, sans-serif`
   }
   setAvgFont()
   while (ctx.measureText(avgText).width + 190 > right - left && avgSize > 140) {
@@ -79,11 +79,11 @@ function drawShareCard(canvas, { average, series, evo }) {
   ctx.fillStyle = '#FFFFFF'
   ctx.fillText(avgText, left - 8, 610)
   const avgWidth = ctx.measureText(avgText).width
-  ctx.fillStyle = 'rgba(245, 241, 230, 0.6)'
-  ctx.font = '700 84px "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif'
+  ctx.fillStyle = 'rgba(235, 235, 245, 0.6)'
+  ctx.font = '700 84px system-ui, -apple-system, sans-serif'
   ctx.fillText('/20', left + avgWidth + 18, 610)
 
-  // Surlignement sous le chiffre, comme au marqueur.
+  // Filet vert sous le chiffre.
   ctx.fillStyle = HIGHLIGHT
   ctx.fillRect(left, 648, Math.min(avgWidth, right - left), 14)
 
@@ -91,11 +91,11 @@ function drawShareCard(canvas, { average, series, evo }) {
   let y = 790
   if (evo?.delta != null) {
     ctx.fillStyle = evo.delta < 0 ? '#F8786E' : HIGHLIGHT
-    ctx.font = '800 96px "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif'
+    ctx.font = '800 96px system-ui, -apple-system, sans-serif'
     ctx.fillText(`${formatSigned(evo.delta)} pt`, left, y)
     y += 64
-    ctx.fillStyle = 'rgba(245, 241, 230, 0.72)'
-    ctx.font = '500 40px "Instrument Sans", system-ui, sans-serif'
+    ctx.fillStyle = 'rgba(235, 235, 245, 0.72)'
+    ctx.font = '500 40px system-ui, -apple-system, sans-serif'
     const since = evo.fullWindow
       ? `depuis le ${formatDay(evo.fromDate)}`
       : `depuis ma première note datée, le ${formatDay(evo.fromDate)}`
@@ -103,8 +103,8 @@ function drawShareCard(canvas, { average, series, evo }) {
     y += 52
     ctx.fillText(`jusqu'à ma dernière note, le ${formatDay(evo.toDate)}`, left, y)
   } else {
-    ctx.fillStyle = 'rgba(245, 241, 230, 0.72)'
-    ctx.font = '500 40px "Instrument Sans", system-ui, sans-serif'
+    ctx.fillStyle = 'rgba(235, 235, 245, 0.72)'
+    ctx.font = '500 40px system-ui, -apple-system, sans-serif'
     ctx.fillText('Pas encore assez de notes datées', left, y)
     ctx.fillText('pour mesurer une évolution.', left, y + 52)
   }
@@ -154,7 +154,7 @@ function drawShareCard(canvas, { average, series, evo }) {
     ctx.beginPath()
     ctx.moveTo(left, chartBottom)
     ctx.lineTo(right, chartBottom)
-    ctx.strokeStyle = 'rgba(245, 241, 230, 0.28)'
+    ctx.strokeStyle = 'rgba(235, 235, 245, 0.28)'
     ctx.lineWidth = 3
     ctx.stroke()
 
@@ -169,29 +169,29 @@ function drawShareCard(canvas, { average, series, evo }) {
     ctx.stroke()
 
     // Dates de début / fin seulement.
-    ctx.fillStyle = 'rgba(245, 241, 230, 0.6)'
-    ctx.font = '500 36px "Instrument Sans", system-ui, sans-serif'
+    ctx.fillStyle = 'rgba(235, 235, 245, 0.6)'
+    ctx.font = '500 36px system-ui, -apple-system, sans-serif'
     ctx.fillText(formatDay(series[0].date), left, chartBottom + 62)
     const lastLabel = formatDay(series[series.length - 1].date)
     ctx.fillText(lastLabel, right - ctx.measureText(lastLabel).width, chartBottom + 62)
   }
 
   // Honnêteté du chiffre : l'évolution est recalculée depuis les notes datées.
-  ctx.fillStyle = 'rgba(245, 241, 230, 0.5)'
-  ctx.font = '500 32px "Instrument Sans", system-ui, sans-serif'
+  ctx.fillStyle = 'rgba(235, 235, 245, 0.5)'
+  ctx.font = '500 32px system-ui, -apple-system, sans-serif'
   ctx.fillText('Évolution recalculée à partir des notes datées.', left, 1618)
 
   // Pied : marque + URL de la démo en texte lisible.
   ctx.fillStyle = CREAM
-  ctx.font = '800 58px "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif'
+  ctx.font = '800 58px system-ui, -apple-system, sans-serif'
   ctx.fillText('Pronote+', left, 1708)
 
-  ctx.fillStyle = 'rgba(245, 241, 230, 0.78)'
+  ctx.fillStyle = 'rgba(235, 235, 245, 0.78)'
   let urlSize = 40
-  ctx.font = `500 ${urlSize}px "Instrument Sans", system-ui, sans-serif`
+  ctx.font = `500 ${urlSize}px system-ui, -apple-system, sans-serif`
   while (ctx.measureText(DEMO_URL).width > right - left && urlSize > 24) {
     urlSize -= 2
-    ctx.font = `500 ${urlSize}px "Instrument Sans", system-ui, sans-serif`
+    ctx.font = `500 ${urlSize}px system-ui, -apple-system, sans-serif`
   }
   ctx.fillText(DEMO_URL, left, 1784)
 }
