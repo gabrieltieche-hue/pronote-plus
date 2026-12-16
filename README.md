@@ -16,6 +16,17 @@ concern: AES-256-GCM credential encryption, signed JWT sessions, rate limiting,
 Helmet/CSP and SSRF guards — see [SECURITY.md](SECURITY.md). Contributions
 welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
 
+## ▶ Live demo
+
+**Try it instantly, no account needed:** https://gabrieltieche-hue.github.io/pronote-plus/?demo=1
+(Fictional data, nothing is sent to Pronote.)
+
+![Pronote+ dashboard (demo data)](docs/screenshots/03-dashboard-demo-desktop.png)
+
+| Grade simulator | Timetable |
+|---|---|
+| ![Grade simulator](docs/screenshots/05-simulateur-desktop.png) | ![Timetable](docs/screenshots/06-edt-desktop.png) |
+
 ---
 
 > L'interface augmentée de Pronote, libre et open-source.
