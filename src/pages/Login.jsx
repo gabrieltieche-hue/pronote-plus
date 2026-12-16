@@ -13,7 +13,7 @@ const KIND_LABELS = {
 
 export default function Login() {
   const navigate = useNavigate()
-  const { setToken, setUser, prefs, updatePrefs } = useApp()
+  const { setToken, setUser, prefs, updatePrefs, startDemo } = useApp()
   const [url, setUrl] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -218,6 +218,24 @@ export default function Login() {
                 {loading ? 'Connexion…' : 'Se connecter'}
               </button>
             </form>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '22px 0 14px' }}>
+              <span style={{ flex: 1, height: 1, background: 'rgb(var(--border-color-1))' }} />
+              <span style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))' }}>ou</span>
+              <span style={{ flex: 1, height: 1, background: 'rgb(var(--border-color-1))' }} />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => { startDemo(); navigate('/app', { replace: true }) }}
+              className="edp-btn-ghost"
+              style={{ width: '100%', fontSize: 'var(--font-size-16)', padding: '12px 24px', cursor: 'pointer' }}
+            >
+              Essayer la démo — sans compte
+            </button>
+            <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '10px 0 0', lineHeight: 1.5 }}>
+              Données fictives, aucun identifiant demandé.
+            </p>
 
             <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '20px 0 0', lineHeight: 1.5 }}>
               Ton mot de passe est chiffré et sécurisé. On ne le stocke jamais en clair.

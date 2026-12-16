@@ -3547,3 +3547,13 @@ html.light .message-bubble.from-me { color: #fff; }
     font-size: var(--font-size-14);
   }
 }
+
+/* Bandeau mode démo : au-dessus de la navigation basse mobile */
+@media (max-width: 860px) {
+  .demo-banner {
+    bottom: 86px !important;
+    max-width: calc(100vw - 24px);
+    font-size: 12px !important;
+    padding-left: 14px !important;
+  }
+}

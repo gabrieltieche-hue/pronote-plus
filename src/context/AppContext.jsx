@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react'
 import { logoutSession } from '../services/api'
+import { DEMO_TOKEN, DEMO_USER, isDemoToken } from '../services/demo'
 
 const AppContext = createContext(null)
 
@@ -151,9 +152,17 @@ export function AppProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
 
+  const isDemo = isDemoToken(token)
+
+  const startDemo = useCallback(() => {
+    setToken(DEMO_TOKEN)
+    setUser({ ...DEMO_USER })
+  }, [setToken, setUser])
+
   const value = {
-    token, user, theme: resolvedTheme, themePref, prefs, toasts,
+    token, user, theme: resolvedTheme, themePref, prefs, toasts, isDemo,
     setToken, setUser, toggleTheme, setTheme, updatePrefs, logout, addToast, dismissToast,
+    startDemo,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

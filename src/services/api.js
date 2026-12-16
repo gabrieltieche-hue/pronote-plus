@@ -1,3 +1,5 @@
+import { isDemoToken, demoResponse } from './demo'
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 export class ApiError extends Error {
@@ -18,7 +20,15 @@ export function configureApi({ getToken, onUnauthorized } = {}) {
 }
 
 async function request(path, options = {}) {
-  const token = getTokenFn()
+  let token = getTokenFn()
+  if (!token) {
+    try { token = localStorage.getItem('pronoteplus-token') } catch {}
+  }
+  // Mode démo : données fictives locales, aucun appel réseau.
+  if (isDemoToken(token)) {
+    await new Promise((r) => setTimeout(r, 120))
+    return demoResponse(path, options)
+  }
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),
@@ -69,7 +79,7 @@ export const login = (url, username, password, kind = 'student') =>
   })
 
 export async function logoutSession(token) {
-  if (!token) return
+  if (!token || isDemoToken(token)) return
   try {
     await fetch(`${API_URL}/api/auth/logout`, {
       method: 'POST',

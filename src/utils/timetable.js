@@ -136,25 +136,40 @@ export function computeLessonColumns(lessons) {
     .map((l) => ({ ...l, _start: new Date(l.start).getTime(), _end: new Date(l.end).getTime() }))
     .sort((a, b) => a._start - b._start || a._end - b._end)
 
-  const columns = []
-  const placed = []
-
+  // Regroupe les cours qui se chevauchent (transitivement) : seuls ceux d'un
+  // même groupe partagent la largeur de la colonne du jour.
+  const clusters = []
+  let cluster = []
+  let clusterEnd = -Infinity
   for (const lesson of sorted) {
-    let col = 0
-    while (col < columns.length) {
-      const lastInCol = columns[col]
-      if (lesson._start >= lastInCol._end) break
-      col++
+    if (cluster.length && lesson._start >= clusterEnd) {
+      clusters.push(cluster)
+      cluster = []
+      clusterEnd = -Infinity
     }
-    if (col >= columns.length) columns.push([])
-    columns[col].push(lesson)
-    placed.push({ lesson, col })
+    cluster.push(lesson)
+    clusterEnd = Math.max(clusterEnd, lesson._end)
   }
+  if (cluster.length) clusters.push(cluster)
 
-  const totalCols = columns.length
-  return placed.map(({ lesson, col }) => ({
-    ...lesson,
-    _col: col,
-    _totalCols: totalCols,
-  }))
+  const placed = []
+  for (const group of clusters) {
+    const columnEnds = [] // fin du dernier cours placé dans chaque colonne
+    const groupPlaced = []
+    for (const lesson of group) {
+      let col = columnEnds.findIndex((end) => lesson._start >= end)
+      if (col === -1) {
+        col = columnEnds.length
+        columnEnds.push(lesson._end)
+      } else {
+        columnEnds[col] = lesson._end
+      }
+      groupPlaced.push({ lesson, col })
+    }
+    const totalCols = columnEnds.length
+    for (const { lesson, col } of groupPlaced) {
+      placed.push({ ...lesson, _col: col, _totalCols: totalCols })
+    }
+  }
+  return placed
 }

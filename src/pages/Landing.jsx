@@ -25,7 +25,12 @@ const steps = [
 
 export default function Landing() {
   const navigate = useNavigate()
-  const { token, user, theme, toggleTheme } = useApp()
+  const { token, user, theme, toggleTheme, startDemo } = useApp()
+
+  function tryDemo() {
+    startDemo()
+    navigate('/app')
+  }
 
   return (
     <div className="animate-fade-in">
@@ -150,7 +155,7 @@ export default function Landing() {
           Pronote+ se connecte à ton vrai Pronote et te donne une vue moderne de tes notes,
           moyennes, emploi du temps, devoirs, vie scolaire et discussions. Gratuit, sans pub.
         </p>
-        <div className="lp-cta">
+        <div className="lp-cta" style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => navigate('/login')}
             className="edp-btn"
@@ -159,7 +164,17 @@ export default function Landing() {
             Commencer maintenant
             <IconExternal size={16} />
           </button>
+          <button
+            onClick={tryDemo}
+            className="edp-btn-ghost"
+            style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px', cursor: 'pointer' }}
+          >
+            Essayer la démo
+          </button>
         </div>
+        <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', marginTop: 14 }}>
+          Démo instantanée, sans compte : données fictives, rien n'est envoyé à Pronote.
+        </p>
       </section>
 
       {/* MOCKUP BENTO */}
@@ -339,9 +354,14 @@ export default function Landing() {
         <p style={{ fontSize: 'var(--font-size-18)', color: 'rgb(var(--text-color-alt))', margin: '0 0 28px' }}>
           30 secondes pour te connecter, et c'est parti.
         </p>
-        <button onClick={() => navigate('/login')} className="edp-btn" style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px' }}>
-          Se connecter à Pronote
-        </button>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button onClick={() => navigate('/login')} className="edp-btn" style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px' }}>
+            Se connecter à Pronote
+          </button>
+          <button onClick={tryDemo} className="edp-btn-ghost" style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px', cursor: 'pointer' }}>
+            Essayer la démo
+          </button>
+        </div>
       </section>
 
       {/* FOOTER */}

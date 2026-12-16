@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AppProvider, useApp } from './context/AppContext'
 import Landing from './pages/Landing'
@@ -42,6 +42,57 @@ function AppRoutes() {
   )
 }
 
+function DemoBootstrap() {
+  const { token, isDemo, startDemo } = useApp()
+  const navigate = useNavigate()
+  const location = useLocation()
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (params.get('demo') === '1' && (!token || isDemo)) {
+      if (!isDemo) startDemo()
+      navigate('/app', { replace: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return null
+}
+
+function DemoBanner() {
+  const { isDemo, logout } = useApp()
+  const navigate = useNavigate()
+  const location = useLocation()
+  if (!isDemo || location.pathname === '/' || location.pathname === '/login') return null
+  return (
+    <div
+      role="status"
+      className="demo-banner"
+      style={{
+        position: 'fixed', left: '50%', bottom: 18, transform: 'translateX(-50%)',
+        zIndex: 200, display: 'flex', alignItems: 'center', gap: 12,
+        padding: '9px 10px 9px 18px', borderRadius: 99,
+        background: 'rgba(17, 20, 22, 0.92)', color: '#F6F8F9',
+        border: '1px solid rgba(201, 169, 110, 0.55)',
+        boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
+        fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap',
+        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+      }}
+    >
+      <span>Mode démo — données fictives</span>
+      <button
+        type="button"
+        onClick={async () => { await logout(); navigate('/', { replace: true }) }}
+        style={{
+          border: 'none', cursor: 'pointer', borderRadius: 99,
+          padding: '6px 14px', fontSize: 13, fontWeight: 700,
+          background: 'linear-gradient(135deg, #C9A96E, #E8D5A8)', color: '#1c1710',
+        }}
+      >
+        Quitter la démo
+      </button>
+    </div>
+  )
+}
+
 function ConsoleBanner() {
   const { theme } = useApp()
   useEffect(() => {
@@ -74,7 +125,9 @@ export default function App() {
       <AppProvider>
         <ReduceMotion />
         <ConsoleBanner />
+        <DemoBootstrap />
         <AppRoutes />
+        <DemoBanner />
         <ToastContainer />
       </AppProvider>
     </ErrorBoundary>
