@@ -1,0 +1,35 @@
+# Pronote+ — déploiement test gratuit sur Render (16/12/2026)
+# Blueprint Render : service web gratuit, secrets générés par Render
+# (jamais de secret en dur dans le repo). JWT_SECRET et ENCRYPTION_KEY
+# sont générés une seule fois (valeur aléatoire 256 bits) : ne jamais les
+# régénérer à la légère, changer l'une des deux clés déconnecte tous les
+# élèves (tokens stateless illisibles) et change leur deviceUUID.
+# PORT est fourni automatiquement par Render : ne pas le définir ici.
+services:
+  - type: web
+    name: pronote-plus
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # --include=dev : Vite est une devDependency, indispensable au build
+    # alors que NODE_ENV=production. Le postinstall racine installe déjà
+    # les dépendances serveur ; la dernière commande le rend explicite.
+    buildCommand: npm install --include=dev && npm run build && npm --prefix server install --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: TOKEN_TTL
+        value: 7d
+      # À remplir dans le dashboard Render si besoin. Laisser vide pour
+      # un usage même origine (le cas normal : le serveur sert le client).
+      # Sinon, mettre l'URL publique exacte, ex. https://pronote-plus.onrender.com
+      - key: CORS_ORIGIN
+        sync: false
