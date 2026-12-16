@@ -13,5 +13,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm --prefix server ci --ignore-scripts
       - run: npm test
       - run: npm run build
