@@ -26,8 +26,14 @@ services:
         generateValue: true
       - key: ENCRYPTION_KEY
         generateValue: true
+      # 24 h pour le test avec de vrais élèves (I1) : les sessions sont
+      # stateless, donc NON révocables avant expiration — si la valeur
+      # du cookie fuit, elle reste utilisable jusqu'à la fin du TTL.
+      # 24 h borne cette fenêtre (au prix d'une reconnexion quotidienne)
+      # tant qu'il n'y a pas de révocation côté serveur. À rallonger
+      # seulement quand la révocation existera.
       - key: TOKEN_TTL
-        value: 7d
+        value: 24h
       # À remplir dans le dashboard Render si besoin. Laisser vide pour
       # un usage même origine (le cas normal : le serveur sert le client).
       # Sinon, mettre l'URL publique exacte, ex. https://pronote-plus.onrender.com

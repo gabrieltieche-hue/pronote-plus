@@ -5,8 +5,7 @@ import { Window, WindowHeader, WindowContent } from '../components/Window'
 import { LoadingCenter } from '../components/Loading'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorDisplay } from '../components/ErrorDisplay'
-import { PageShell, PageHeader, SectionIntro } from '../components/PageShell'
-import { StatCard } from '../components/StatCard'
+import { PageShell, PageHeader } from '../components/PageShell'
 import { useApiAuth, useApiResource } from '../utils/hooks'
 import { fetchDiscussions, fetchDiscussionMessages, markDiscussionRead, sendDiscussionMessage } from '../services/api'
 import { useApp } from '../context/AppContext'
@@ -84,15 +83,12 @@ export default function Messaging() {
 
       <PageHeader
         title="Messagerie"
-        description="Accède aux conversations importantes, repère les messages non lus et réponds sans quitter le contexte."
-        meta={<span className="section-eyebrow">Communication</span>}
-      >
-        <div className="stat-cards-grid">
-          <StatCard label="Discussions" value={discussions.length} sublabel="Synchronisées" icon={<IconInbox size={18} />} />
-          <StatCard label="Non lues" value={unreadCount} sublabel="À consulter" icon={<IconMail size={18} />} color={unreadCount > 0 ? 'rgb(var(--color-average))' : 'rgb(var(--color-good))'} />
-          <StatCard label="Sélection" value={selectedDiscussion ? 1 : 0} sublabel={selectedDiscussion ? getDiscussionTitle(selectedDiscussion) : 'Aucune'} icon={<IconArrowLeft size={18} />} color="rgb(var(--border-color-0))" />
-        </div>
-      </PageHeader>
+        description={!loading && !error
+          ? (unreadCount > 0
+            ? `${unreadCount} discussion${unreadCount > 1 ? 's' : ''} non lue${unreadCount > 1 ? 's' : ''} sur ${discussions.length}.`
+            : discussions.length > 0 ? 'Aucun message non lu.' : undefined)
+          : undefined}
+      />
 
       {loading && <LoadingCenter message="Chargement de la messagerie..." />}
 
@@ -111,31 +107,31 @@ export default function Messaging() {
         >
           <Window style={{ minHeight: 0 }}>
             <WindowHeader>
-              <h2><IconInbox size={18} /> Discussions</h2>
+              <h2><IconInbox size={18} /> Discussions{unreadCount > 0 && <span className="tab-count" aria-label={`${unreadCount} non lues`}>{unreadCount}</span>}</h2>
             </WindowHeader>
             <div style={{ padding: '0 14px 10px' }}>
-              <SectionIntro
-                eyebrow="Boîte de réception"
-                title="Filtrer sans perdre le fil"
-                description="La liste met en avant la dernière activité et les non-lus pour aller plus vite."
-                align="start"
-              />
               <div className="search-field" style={{ marginTop: 14 }}>
                 <IconSearch size={14} />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Rechercher..."
+                  placeholder="Rechercher une discussion"
+                  aria-label="Rechercher une discussion"
                 />
               </div>
             </div>
             <WindowContent>
               {filtered.length === 0 ? (
                 <EmptyState
-                  icon="📭"
-                  title="Aucune discussion"
-                  description={search ? "Aucun résultat pour cette recherche." : "Tu n'as aucune discussion pour le moment."}
+                  icon={null}
+                  title={search ? 'Aucun résultat' : 'Aucune discussion'}
+                  description={search ? 'Aucune discussion ne correspond à cette recherche.' : 'Pronote ne renvoie aucune discussion.'}
+                  action={search && (
+                    <button type="button" className="edp-btn-ghost" onClick={() => setSearch('')}>
+                      Effacer la recherche
+                    </button>
+                  )}
                 />
               ) : (
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -157,7 +153,6 @@ export default function Messaging() {
             {selectedDiscussion ? (
               <DiscussionView
                 discussion={selectedDiscussion}
-                onRefresh={refetch}
                 onReplySent={refetch}
                 onBack={() => setSelectedId(null)}
               />
@@ -166,9 +161,9 @@ export default function Messaging() {
                 <WindowHeader><h2><IconMail size={18} /> Conversation</h2></WindowHeader>
                 <WindowContent>
                   <EmptyState
-                    icon="•"
-                    title="Sélectionne une discussion"
-                    description="Choisis une discussion pour lire les messages et répondre depuis Pronote+."
+                    icon={null}
+                    title="Aucune discussion ouverte"
+                    description="Choisis une discussion dans la liste pour la lire."
                   />
                 </WindowContent>
               </>
@@ -188,8 +183,11 @@ function DiscussionListItem({ discussion, active, onSelect, read }) {
       <button
         type="button"
         onClick={onSelect}
+        aria-current={active ? 'true' : undefined}
+        aria-label={`${getDiscussionTitle(discussion)}${isUnread ? ', non lu' : ''}`}
         style={{
           width: '100%',
+          minHeight: 56,
           textAlign: 'left',
           background: active ? 'rgba(var(--border-color-0), 0.3)' : 'transparent',
           border: 'none',
@@ -231,14 +229,11 @@ function DiscussionListItem({ discussion, active, onSelect, read }) {
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
             marginTop: 2,
           }}>
-            {discussion.preview || 'Pas de message'}
+            {discussion.preview || 'Aucun aperçu'}
           </div>
         </div>
         {isUnread && (
-          <span style={{
-            width: 8, height: 8, borderRadius: 99, background: 'rgb(var(--border-color-0))',
-            flexShrink: 0,
-          }} />
+          <span className="tt-active-badge" aria-hidden="true">Non lu</span>
         )}
       </button>
     </li>
@@ -257,7 +252,7 @@ function getInitial(d) {
   return title.charAt(0).toUpperCase()
 }
 
-function DiscussionView({ discussion, onRefresh, onReplySent, onBack }) {
+function DiscussionView({ discussion, onReplySent, onBack }) {
   const { addToast } = useApp()
   const { data: messagesData, loading, error, refetch } = useApiResource(
     () => fetchDiscussionMessages(discussion.id),
@@ -306,16 +301,23 @@ function DiscussionView({ discussion, onRefresh, onReplySent, onBack }) {
           >
             <IconArrowLeft size={16} />
           </button>
-          <h2 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {getDiscussionTitle(discussion)}
-          </h2>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h2 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+              {getDiscussionTitle(discussion)}
+            </h2>
+            {discussion.participants?.length > 0 && (
+              <p style={{ margin: '2px 0 0', fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {discussion.participants.map((p) => p.name).filter(Boolean).join(', ')}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             className="edp-btn-icon"
             onClick={refetch}
             disabled={loading}
             title="Rafraîchir la conversation"
-            aria-label="Rafraîchir"
+            aria-label="Rafraîchir la conversation"
           >
             <span style={{ display: 'inline-block', animation: loading ? 'spin 0.8s linear infinite' : 'none' }}>
               <IconRefresh size={16} />
@@ -329,7 +331,7 @@ function DiscussionView({ discussion, onRefresh, onReplySent, onBack }) {
         {!error && messagesData && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 }}>
             {messages.length === 0 && (
-              <EmptyState icon="✉️" title="Aucun message" description="Cette discussion est vide." />
+              <EmptyState icon={null} title="Aucun message" description="Cette discussion ne contient encore aucun message." />
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {messages.map((m, i) => <MessageBubble key={m.id || i} message={m} />)}
@@ -343,9 +345,10 @@ function DiscussionView({ discussion, onRefresh, onReplySent, onBack }) {
               padding: 8,
             }}>
               <textarea
+                aria-label="Ta réponse"
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder="Écris ta réponse..."
+                placeholder="Écris ta réponse…"
                 rows={2}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -366,15 +369,14 @@ function DiscussionView({ discussion, onRefresh, onReplySent, onBack }) {
                 className="edp-btn"
                 onClick={sendReply}
                 disabled={!reply.trim() || sending}
-                aria-label="Envoyer"
-                style={{ padding: '8px 12px' }}
+                aria-label="Envoyer la réponse"
               >
                 <IconSend size={16} />
-                <span style={{ display: 'none' }}>Envoyer</span>
+                {sending ? 'Envoi…' : 'Envoyer'}
               </button>
             </div>
             <div style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'right' }}>
-              ⌘/Ctrl + ⏎ pour envoyer
+              Ctrl + Entrée pour envoyer
             </div>
           </div>
         )}

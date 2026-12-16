@@ -2,6 +2,13 @@ import { isDemoToken, demoResponse } from './demo'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
+// Marqueur mémoire d'une session réelle : le vrai token vit uniquement
+// dans le cookie HttpOnly pronoteplus_session, illisible depuis
+// JavaScript. Ce marqueur ne vaut rien côté serveur ; il sert juste à
+// l'UI pour savoir qu'une session cookie est (censée être) active.
+// Ne jamais le persister dans localStorage.
+export const COOKIE_SESSION = 'cookie-session'
+
 export class ApiError extends Error {
   constructor(message, status, data) {
     super(message)
@@ -20,24 +27,24 @@ export function configureApi({ getToken, onUnauthorized } = {}) {
 }
 
 async function request(path, options = {}) {
-  let token = getTokenFn()
-  if (!token) {
-    try { token = localStorage.getItem('pronoteplus-token') } catch {}
-  }
-  // Mode démo : données fictives locales, aucun appel réseau.
+  const { suppressUnauthorized = false, headers: optionHeaders, ...fetchOptions } = options
+  const token = getTokenFn()
+  // Mode démo : données fictives locales, aucun appel réseau. C'est le
+  // seul « token » que le client connaît encore, et il est fictif.
   if (isDemoToken(token)) {
     await new Promise((r) => setTimeout(r, 120))
     return demoResponse(path, options)
   }
+  // Session réelle : cookie HttpOnly uniquement (credentials: 'include'),
+  // aucun en-tête Authorization, aucun token lu depuis localStorage.
   const headers = {
     'Content-Type': 'application/json',
-    ...(options.headers || {}),
+    ...(optionHeaders || {}),
   }
-  if (token) headers['Authorization'] = `Bearer ${token}`
 
   let res
   try {
-    res = await fetch(`${API_URL}${path}`, { headers, ...options })
+    res = await fetch(`${API_URL}${path}`, { ...fetchOptions, credentials: 'include', headers })
   } catch (e) {
     throw new ApiError('Impossible de contacter le serveur. Vérifie ta connexion.', 0, null)
   }
@@ -49,7 +56,10 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    if (res.status === 401) {
+    // suppressUnauthorized : restauration de session au chargement et
+    // login (un 401 d'identifiants incorrects ne doit pas déclencher la
+    // déconnexion globale / redirection).
+    if (res.status === 401 && !suppressUnauthorized) {
       try { onUnauthorizedFn && onUnauthorizedFn() } catch {}
     }
     throw new ApiError(
@@ -76,18 +86,21 @@ export const login = (url, username, password, kind = 'student') =>
   request('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ url, username, password, kind }),
+    suppressUnauthorized: true,
   })
 
+// Le serveur efface le cookie de session. Aucun token n'est envoyé :
+// le cookie HttpOnly suffit à identifier la session à fermer.
 export async function logoutSession(token) {
-  if (!token || isDemoToken(token)) return
+  if (isDemoToken(token)) return
   try {
     await fetch(`${API_URL}/api/auth/logout`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
     })
   } catch {}
 }
-export const fetchUser = () => request('/api/user')
+export const fetchUser = (options = {}) => request('/api/user', options)
 export const fetchPeriods = () => request('/api/periods')
 export const fetchGrades = (periodId) => request(`/api/grades${qs({ periodId })}`)
 export const fetchTimetable = (from, to) => request(`/api/timetable${qs({ from, to })}`)

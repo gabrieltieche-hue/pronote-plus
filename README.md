@@ -47,8 +47,8 @@ Pronote+ se connecte à **ton vrai compte Pronote** (via la librairie [Pawnote](
 npm install
 
 # 2. Configurer le serveur
-cp server/.env.example server/.env
-# Édite server/.env et mets JWT_SECRET + ENCRYPTION_KEY (32+ caractères aléatoires)
+cp .env.example .env
+# Édite .env et mets JWT_SECRET + ENCRYPTION_KEY (32+ caractères aléatoires)
 
 # 3. Lancer en mode dev (client + serveur en parallèle)
 npm run dev
@@ -73,6 +73,35 @@ npm start          # lance le serveur (sert le dist/ statique)
    - `ENCRYPTION_KEY` (obligatoire) — clé séparée pour chiffrer les secrets Pronote
    - `CORS_ORIGIN` — domaine de ton app, ex `https://pronote-plus.up.railway.app`
 4. Railway te donne une URL publique. C'est tout.
+
+## Héberger (Render Free)
+
+Le repo contient un Blueprint [`render.yaml`](render.yaml) prêt à l'emploi :
+sur [Render](https://render.com), crée un nouveau **Blueprint** depuis ce
+repo, le service web gratuit se configure tout seul. `JWT_SECRET` et
+`ENCRYPTION_KEY` sont générés par Render (aucun secret dans le repo) ;
+`CORS_ORIGIN` peut rester vide, le serveur sert le client en même origine.
+Ne régénère jamais ces deux clés à la légère : les changer déconnecte tous
+les élèves.
+
+À savoir, en toute honnêteté :
+
+- **Le plan gratuit dort après 15 minutes sans trafic** et met environ
+  1 minute à se réveiller : le premier élève du matin attend. La bande
+  passante incluse est faible : parfait pour tester avec une classe,
+  pas pour un usage massif.
+- **Les sessions sont stateless** : le token de l'élève contient ses
+  identifiants Pronote chiffrés côté serveur (AES-256-GCM), donc un
+  redémarrage ou un réveil ne déconnecte personne. Le token voyage en
+  cookie `HttpOnly` (le Bearer reste accepté pour le client actuel, qui
+  le stocke encore dans `localStorage` — limite connue). Contrepartie
+  assumée : **un token ne peut pas être révoqué côté serveur avant son
+  expiration** (7 jours) ; le logout efface le cookie côté client.
+  Chaque élève a en plus un `deviceUUID` unique dérivé côté serveur,
+  il n'y a plus d'identifiant d'appareil partagé.
+- **Limite ENT/Pawnote** : Pawnote ne gère pas nativement les connexions
+  via ENT, donc selon l'établissement, certains élèves ne pourront pas
+  se connecter. C'est une limite réelle de l'outil, pas un bug d'hébergement.
 
 ## Fonctionnalités v0.3
 
@@ -99,13 +128,12 @@ npm start          # lance le serveur (sert le dist/ statique)
 | `JWT_SECRET`     | Clé de signature des tokens (64+ char) | *obligatoire* |
 | `ENCRYPTION_KEY` | Clé AES-256-GCM séparée                | *obligatoire en prod* |
 | `CORS_ORIGIN`    | Origines autorisées (CSV)              | même origine en prod |
-| `DEVICE_UUID`    | UUID device pour Pawnote               | server-v1     |
 | `TOKEN_TTL`      | Durée de vie des tokens                | `7d`          |
 
 ## Sécurité
 
-- Les mots de passe ne sont **jamais stockés en clair** : ils sont chiffrés avec AES-256-GCM dans le cache de session serveur
-- Limite actuelle : le navigateur conserve un bearer token dans `localStorage`; la prochaine étape sécurité majeure est une session opaque ou un cookie `HttpOnly`
+- Les mots de passe ne sont **jamais stockés en clair** : ils voyagent chiffrés AES-256-GCM dans le jeton de session (stateless : aucun identifiant stocké côté serveur, un redémarrage ne déconnecte personne)
+- Limite actuelle : le navigateur conserve un bearer token dans `localStorage`; le serveur pose aussi un cookie `HttpOnly` ; retirer le token de `localStorage` côté client reste à faire, et la révocation serveur avant expiration (7 j) est impossible en stateless
 - Rate-limit sur `/api/auth/login` (20 tentatives / 15 min)
 - Helmet (CSP, HSTS, etc.) en production
 - CORS configurable, restrictif en production sans allowlist explicite

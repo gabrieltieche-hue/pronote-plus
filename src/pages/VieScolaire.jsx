@@ -6,11 +6,11 @@ import { LoadingCenter } from '../components/Loading'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorDisplay } from '../components/ErrorDisplay'
 import { Tabs } from '../components/Tabs'
-import { PageShell, PageHeader, SectionIntro } from '../components/PageShell'
+import { PageShell, PageHeader } from '../components/PageShell'
 import { useApiAuth, useApiResource } from '../utils/hooks'
 import { fetchVieScolaire } from '../services/api'
 import { useApp } from '../context/AppContext'
-import { IconWarning, IconClock, IconSkull, IconCheck, IconAlert, IconBook } from '../components/Icons'
+import { IconWarning, IconClock, IconCheck, IconAlert, IconBook } from '../components/Icons'
 import { StatCard } from '../components/StatCard'
 import {
   formatVieScolaireDate, formatAbsenceDateRange, isJustified, totalUnjustifiedAbsences,
@@ -21,7 +21,7 @@ import {
 const TABS = [
   { value: 'absences', label: 'Absences', icon: <IconWarning size={14} /> },
   { value: 'delays', label: 'Retards', icon: <IconClock size={14} /> },
-  { value: 'punishments', label: 'Sanctions', icon: <IconSkull size={14} /> },
+  { value: 'punishments', label: 'Sanctions', icon: <IconAlert size={14} /> },
   { value: 'observations', label: 'Observations', icon: <IconBook size={14} /> },
 ]
 
@@ -80,10 +80,12 @@ export default function VieScolaire() {
 
       <PageHeader
         title="Vie scolaire"
-        description="Absences, retards, sanctions et observations sont regroupés pour faire ressortir immédiatement les statuts importants."
-        meta={<span className="section-eyebrow">Suivi</span>}
+        description={!loading && !error && unjustified > 0
+          ? `${unjustified} absence${unjustified > 1 ? 's' : ''} non justifiée${unjustified > 1 ? 's' : ''}.`
+          : undefined}
       />
 
+      {!loading && !error && (
       <div className="stat-cards-grid" style={{ marginBottom: 16 }}>
         <StatCard
           label="Absences"
@@ -110,9 +112,10 @@ export default function VieScolaire() {
           value={punishments.length}
           sublabel={punMin > 0 ? formatDurationMinutes(punMin) : null}
           color={punishments.length > 0 ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))'}
-          icon={<IconSkull size={18} />}
+          icon={<IconAlert size={18} />}
         />
       </div>
+      )}
 
       <Tabs tabs={tabsWithCount} value={activeTab} onChange={setActiveTab} />
 
@@ -138,12 +141,6 @@ export default function VieScolaire() {
               </h2>
             </WindowHeader>
             <WindowContent>
-              <SectionIntro
-                eyebrow="Historique"
-                title="Une lecture plus directe"
-                description="Chaque événement garde son statut, sa durée et ses informations clés au même niveau de lecture."
-                align="start"
-              />
               {activeTab === 'absences' && <AbsenceList items={absences} />}
               {activeTab === 'delays' && <DelayList items={delays} />}
               {activeTab === 'punishments' && <PunishmentList items={punishments} />}
@@ -165,7 +162,7 @@ function AbsenceList({ items }) {
     })
   }, [items])
   if (!items.length) {
-    return <EmptyState icon="✓" title="Aucune absence" description="Aucune absence n'est enregistrée sur la période." />
+    return <EmptyState icon={null} title="Aucune absence" description="Rien d’enregistré sur la période." />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -222,7 +219,7 @@ function AbsenceCard({ absence }) {
 
 function DelayList({ items }) {
   if (!items.length) {
-    return <EmptyState icon="✓" title="Aucun retard" description="Aucun retard n'est enregistré sur la période." />
+    return <EmptyState icon={null} title="Aucun retard" description="Rien d’enregistré sur la période." />
   }
   const grouped = groupByDate(items, 'date')
   return (
@@ -273,13 +270,18 @@ function DelayList({ items }) {
 }
 
 function PunishmentList({ items }) {
+  const sorted = useMemo(() => [...items].sort((a, b) => {
+    const da = a.date ? new Date(a.date).getTime() : 0
+    const db = b.date ? new Date(b.date).getTime() : 0
+    return db - da
+  }), [items])
   if (!items.length) {
-    return <EmptyState icon="✓" title="Aucune sanction" description="Aucun incident disciplinaire n'est enregistré." />
+    return <EmptyState icon={null} title="Aucune sanction" description="Rien d’enregistré sur la période." />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {items.map((p, i) => (
-        <div key={p.id || i} className="hw-card" style={{ borderLeftColor: 'rgb(var(--color-very-bad))' }}>
+      {sorted.map((p, i) => (
+        <div key={p.id || i} className="hw-card">
           <div className="hw-head">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span className="hw-subject">{p.title || 'Sanction'}</span>
@@ -317,12 +319,17 @@ function PunishmentList({ items }) {
 }
 
 function ObservationList({ items }) {
+  const sorted = useMemo(() => [...items].sort((a, b) => {
+    const da = a.date ? new Date(a.date).getTime() : 0
+    const db = b.date ? new Date(b.date).getTime() : 0
+    return db - da
+  }), [items])
   if (!items.length) {
-    return <EmptyState icon="•" title="Aucune observation" description="Pas d'observation enregistrée sur cette période." />
+    return <EmptyState icon={null} title="Aucune observation" description="Rien d’enregistré sur la période." />
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {items.map((o, i) => {
+      {sorted.map((o, i) => {
         const kindLabel = OBSERVATION_LABELS[o.kind] || 'Observation'
         const positive = o.kind === 2
         const colorVar = positive ? 'var(--color-good)' : 'var(--color-bad)'

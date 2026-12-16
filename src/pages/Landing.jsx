@@ -1,27 +1,47 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { Logo } from '../components/Logo'
-import {
-  IconExternal, IconShield, IconChart, IconTarget, IconCalendar, IconClipboard,
-  IconSchool, IconMail, IconSun, IconMoon,
-} from '../components/Icons'
+import { IconSun, IconMoon, IconArrowRight, IconShield } from '../components/Icons'
 
-const features = [
-  { icon: IconChart, title: 'Moyennes instantanées', desc: 'Toutes tes notes, calculées et pondérées par coefficient. Fini les calculs à la main.' },
-  { icon: IconTarget, title: 'Simulateur de notes', desc: 'Fixe ton objectif, choisis la matière, et vois exactement la note qu\'il te faut au prochain DS.' },
-  { icon: IconCalendar, title: 'Emploi du temps', desc: 'Ta semaine de cours synchronisée avec Pronote, accessible en un clic.' },
-  { icon: IconClipboard, title: 'Devoirs à venir', desc: 'Tous les devoirs à rendre, par matière, avec dates et descriptions.' },
-  { icon: IconSchool, title: 'Vie scolaire', desc: 'Absences, retards, sanctions : tout ton suivi disciplinaire en un coup d\'œil.' },
-  { icon: IconMail, title: 'Messagerie', desc: 'Tes discussions Pronote en lecture et envoi, directement dans l\'app.' },
-  { icon: IconSun, title: 'Mode sombre, clair ou auto', desc: 'Une interface qui s\'adapte à ton système ou à tes préférences.' },
-  { icon: IconShield, title: 'Open-source & chiffré', desc: 'Pas de pub, pas de premium. Sessions serveur chiffrées AES-256-GCM, code ouvert.' },
+const changes = [
+  {
+    num: '01',
+    title: 'Des moyennes que tu peux vérifier',
+    desc: 'Moyenne générale et par matière, coefficients compris, comparées à celles de la classe. Et le simulateur répond à la vraie question : « il me faut combien au prochain DS pour viser 15 ? »',
+  },
+  {
+    num: '02',
+    title: 'Un emploi du temps qui se lit',
+    desc: 'Ta semaine en grille, cours par cours, avec le professeur et la salle de chacun. Tu trouves ton prochain cours en un coup d’œil, pas en trois menus.',
+  },
+  {
+    num: '03',
+    title: 'Des devoirs que tu coches',
+    desc: 'Le cahier de texte trié par jour et par matière. Tu coches ce qui est fait, et la liste de ce qui reste à faire se met à jour.',
+  },
+  {
+    num: '04',
+    title: 'Vie scolaire et messagerie, sans rouvrir Pronote',
+    desc: 'Absences, retards, sanctions et observations regroupés au même endroit. Tes discussions Pronote en lecture et en envoi, directement ici.',
+  },
 ]
 
-const steps = [
-  { num: 1, title: 'Connecte-toi', desc: 'Avec tes identifiants Pronote habituels. Aucun compte à créer.' },
-  { num: 2, title: 'Synchronise', desc: 'Tes notes, moyennes, EDT, devoirs, vie scolaire et discussions en un clic.' },
-  { num: 3, title: 'Progresse', desc: 'Suis tes moyennes, simule tes objectifs, et prépare tes DS efficacement.' },
+const trust = [
+  {
+    title: 'Mot de passe chiffré, jamais en clair',
+    desc: 'Tes identifiants Pronote sont chiffrés en AES-256-GCM côté serveur. Ils ne sont jamais stockés en clair, ni transmis à un service tiers.',
+  },
+  {
+    title: 'Open-source, auto-hébergeable',
+    desc: 'Le code est public sous licence MIT : tu peux le lire, et même héberger Pronote+ toi-même pour qu’aucun serveur central ne voie tes données.',
+  },
+  {
+    title: 'Sans pub, sans tracking',
+    desc: 'Gratuit, sans premium, sans télémétrie. Pronote+ est un outil libre et non officiel, développé par un élève — non affilié à Index Éducation.',
+  },
 ]
+
+const container = { maxWidth: 1180, margin: '0 auto', padding: '0 20px' }
 
 export default function Landing() {
   const navigate = useNavigate()
@@ -40,478 +60,333 @@ export default function Landing() {
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backgroundColor: 'rgba(var(--background-color-1), 0.85)',
+          backgroundColor: 'rgba(var(--background-color-0), 0.88)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
-          padding: '12px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          borderBottom: '1px solid rgb(var(--border-color-1))',
+          borderBottom: '1px solid rgba(var(--border-color-contrast), 0.9)',
         }}
       >
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <Logo size={32} withText={true} />
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button
-            onClick={toggleTheme}
-            className="icon-btn"
-            title={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 99,
-              border: '1px solid rgb(var(--border-color-1))',
-              background: 'rgb(var(--background-color-1))',
-              color: 'rgb(var(--text-color-main))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'background 0.2s, color 0.2s',
-            }}
+        <div
+          style={{
+            ...container,
+            minHeight: 64,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <Link
+            to="/"
+            aria-label="Pronote+ — accueil"
+            style={{ textDecoration: 'none', color: 'inherit', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
           >
-            {theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
-          </button>
-          {token ? (
-            <>
-              <span style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))' }}>
-                {user?.name ? user.name.split(' ')[0] : 'Connecté'}
-              </span>
-              <button onClick={() => navigate('/app')} className="edp-btn">
-                Mon tableau
-              </button>
-            </>
-          ) : (
-            <button onClick={() => navigate('/login')} className="edp-btn">
-              Se connecter
+            <Logo size={32} withText={true} />
+          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="icon-btn"
+              title={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            >
+              {theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
             </button>
-          )}
+            {token ? (
+              <>
+                <span style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', fontWeight: 600 }}>
+                  {user?.name ? user.name.split(' ')[0] : 'Connecté'}
+                </span>
+                <button type="button" onClick={() => navigate('/app')} className="edp-btn">
+                  Mon tableau
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => navigate('/login')} className="edp-btn">
+                Se connecter
+              </button>
+            )}
+          </div>
         </div>
       </nav>
 
-      {/* HERO */}
-      <section
-        className="lp-hero"
-        style={{
-          padding: '72px 20px 24px',
-          maxWidth: 1080,
-          margin: '0 auto',
-          textAlign: 'center',
-          position: 'relative',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '6px 14px',
-            borderRadius: 99,
-            backgroundColor: 'rgba(var(--border-color-0), 0.18)',
-            color: 'rgb(var(--text-color-main))',
-            fontSize: 'var(--font-size-13)',
-            fontWeight: 'var(--font-weight-semi-bold)',
-            marginBottom: 24,
-          }}
-        >
-          Outil non-officiel — non-affilié à Index Éducation
+      {/* HERO — texte à gauche, capture réelle à droite */}
+      <section style={{ ...container, paddingTop: 'clamp(40px, 7vw, 84px)', paddingBottom: 'clamp(40px, 6vw, 72px)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(28px, 4vw, 56px)' }}>
+          <div style={{ flex: '1 1 420px', minWidth: 0 }}>
+            <p className="lp-kicker" style={{ margin: '0 0 20px' }}>
+              Outil libre et non officiel — non affilié à Index Éducation
+            </p>
+            <h1 className="lp-hero-title">
+              Ton Pronote,
+              <br />
+              enfin <span className="hl">lisible</span>.
+            </h1>
+            <p
+              style={{
+                fontSize: 'var(--font-size-18)',
+                color: 'rgb(var(--text-color-alt))',
+                lineHeight: 1.55,
+                maxWidth: '46ch',
+                margin: '22px 0 30px',
+              }}
+            >
+              Pronote+ se connecte à ton vrai compte Pronote et remet en ordre notes, moyennes,
+              emploi du temps, devoirs et messagerie. Gratuit, open-source, sans pub — et sans
+              compte à créer.
+            </p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={tryDemo}
+                className="edp-btn"
+                style={{ fontSize: 'var(--font-size-16)', padding: '13px 26px' }}
+              >
+                Essayer la démo
+                <IconArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="edp-btn-ghost"
+                style={{ fontSize: 'var(--font-size-16)', padding: '13px 26px', cursor: 'pointer' }}
+              >
+                Se connecter avec Pronote
+              </button>
+            </div>
+            <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', margin: '16px 0 0', lineHeight: 1.5 }}>
+              La démo tourne avec des données fictives : aucun identifiant demandé, rien n’est
+              envoyé à Pronote.
+            </p>
+          </div>
+
+          <figure style={{ flex: '1.15 1 460px', minWidth: 0, margin: 0 }}>
+            <div className="lp-shot">
+              <img
+                src="/landing-dashboard.png"
+                alt="Le tableau de bord de Pronote+ : moyenne générale, cours du jour et devoirs à venir"
+                width={1280}
+                height={800}
+                loading="eager"
+              />
+            </div>
+            <figcaption
+              style={{
+                fontSize: 'var(--font-size-13)',
+                color: 'rgb(var(--text-color-alt))',
+                marginTop: 12,
+              }}
+            >
+              Le tableau de bord, tel quel — capture de la démo, données fictives.
+            </figcaption>
+          </figure>
         </div>
-        <h1
-          className="lp-title"
-          style={{
-            fontSize: 'clamp(3.4rem, 7.5vw, 5.8rem)',
-            fontWeight: 'var(--font-weight-extra-bold)',
-            lineHeight: 1.05,
-            margin: '0 0 20px',
-            letterSpacing: '-0.02em',
-          }}
-        >
-          Ta vie scolaire,
-          <br />
-          <span
-            style={{
-              background: 'linear-gradient(135deg, #C9A96E, #E8D5A8)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
-            augmentée.
-          </span>
-        </h1>
-        <p
-          className="lp-subtitle"
-          style={{
-            fontSize: 'clamp(var(--font-size-16), 2vw, var(--font-size-20))',
-            color: 'rgb(var(--text-color-alt))',
-            maxWidth: 640,
-            margin: '0 auto 32px',
-            lineHeight: 1.5,
-          }}
-        >
-          Pronote+ se connecte à ton vrai Pronote et te donne une vue moderne de tes notes,
-          moyennes, emploi du temps, devoirs, vie scolaire et discussions. Gratuit, sans pub.
-        </p>
-        <div className="lp-cta" style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => navigate('/login')}
-            className="edp-btn"
-            style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px' }}
-          >
-            Commencer maintenant
-            <IconExternal size={16} />
-          </button>
-          <button
-            onClick={tryDemo}
-            className="edp-btn-ghost"
-            style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px', cursor: 'pointer' }}
-          >
-            Essayer la démo
-          </button>
-        </div>
-        <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', marginTop: 14 }}>
-          Démo instantanée, sans compte : données fictives, rien n'est envoyé à Pronote.
-        </p>
       </section>
 
-      {/* MOCKUP BENTO */}
-      <section
-        style={{
-          padding: '24px 20px 60px',
-          maxWidth: 1080,
-          margin: '0 auto',
-        }}
-      >
-        <DashboardMockup />
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section style={{ padding: '40px 20px', maxWidth: 980, margin: '0 auto' }}>
+      {/* CE QUE ÇA CHANGE */}
+      <section style={{ ...container, paddingBottom: 'clamp(44px, 6vw, 76px)' }}>
         <h2
           style={{
-            textAlign: 'center',
-            fontSize: 'var(--font-size-32)',
-            fontWeight: 'var(--font-weight-extra-bold)',
-            margin: '0 0 36px',
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(2.8rem, 4.5vw, 4rem)',
+            fontWeight: 800,
+            letterSpacing: '-0.025em',
+            lineHeight: 1.05,
+            margin: '0 0 10px',
           }}
         >
-          Comment ça marche ?
+          Ce que ça change
         </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {steps.map((step) => (
-            <div
-              key={step.num}
-              className="window appeared animate-slide-up"
-              style={{ animationDelay: `${step.num * 80}ms` }}
+        <p style={{ fontSize: 'var(--font-size-16)', color: 'rgb(var(--text-color-alt))', margin: '0 0 34px', maxWidth: '58ch', lineHeight: 1.55 }}>
+          Mêmes données que Pronote, lues autrement. Quatre exemples concrets :
+        </p>
+        <div>
+          {changes.map((item, i) => (
+            <article
+              key={item.num}
+              className="lp-feature-row"
+              style={{
+                display: 'flex',
+                gap: 'clamp(16px, 3vw, 40px)',
+                alignItems: 'flex-start',
+                borderBottom: i === changes.length - 1 ? '2px solid rgb(var(--text-color-main))' : undefined,
+              }}
             >
-              <div className="window-content">
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 99,
-                    backgroundColor: 'rgb(var(--border-color-0))',
-                    color: 'rgb(var(--text-color-main))',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 'var(--font-weight-extra-bold)',
-                    fontSize: 'var(--font-size-18)',
-                    marginBottom: 10,
-                  }}
-                >
-                  {step.num}
-                </div>
-                <h3 style={{ fontSize: 'var(--font-size-18)', fontWeight: 'var(--font-weight-semi-bold)', margin: '0 0 6px' }}>
-                  {step.title}
-                </h3>
-                <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: 0, lineHeight: 1.4 }}>
-                  {step.desc}
-                </p>
+              <span className="lp-num" aria-hidden="true" style={{ paddingTop: 6, minWidth: 34 }}>
+                {item.num}
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section style={{ padding: '40px 20px 60px', maxWidth: 980, margin: '0 auto' }}>
-        <h2
-          style={{
-            textAlign: 'center',
-            fontSize: 'var(--font-size-32)',
-            fontWeight: 'var(--font-weight-extra-bold)',
-            margin: '0 0 36px',
-          }}
-        >
-          Tout ce qu'il te faut,           <span style={{
-            background: 'linear-gradient(135deg, #C9A96E, #E8D5A8)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}>rien de plus.</span>
-        </h2>
+      {/* CONFIANCE / SÉCURITÉ */}
+      <section style={{ ...container, paddingBottom: 'clamp(44px, 6vw, 72px)' }}>
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 16,
+            borderTop: '2px solid rgb(var(--text-color-main))',
+            paddingTop: 30,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 'clamp(24px, 4vw, 56px)',
           }}
         >
-          {features.map((f, i) => {
-            const FeatureIcon = f.icon
-            return (
-              <div
-                key={f.title}
-                className="window appeared"
-                style={{
-                  animationDelay: `${i * 60}ms`,
-                  cursor: 'default',
-                }}
-              >
-                <div className="window-content">
-                  <div className="feature-icon">
-                    <FeatureIcon size={22} />
-                  </div>
-                  <h3 style={{ fontSize: 'var(--font-size-18)', fontWeight: 'var(--font-weight-semi-bold)', margin: '0 0 6px' }}>
-                    {f.title}
-                  </h3>
-                  <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: 0, lineHeight: 1.4 }}>
-                    {f.desc}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* COMPARISON */}
-      <section style={{ padding: '40px 20px', maxWidth: 980, margin: '0 auto' }}>
-        <h2 style={{ textAlign: 'center', fontSize: 'var(--font-size-32)', fontWeight: 'var(--font-weight-extra-bold)', margin: '0 0 24px' }}>
-          Pourquoi Pronote+ ?
-        </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: 12,
-          }}
-        >
-          <ComparisonCard title="Pronote classique" items={[
-            { text: 'Lent à charger', bad: true },
-            { text: 'UX vieillissante', bad: true },
-            { text: 'Pas de simulateur', bad: true },
-            { text: 'Vie scolaire basique', bad: true },
-          ]} />
-          <ComparisonCard title="Pronote+" items={[
-            { text: 'Interface rapide et moderne', bad: false },
-            { text: 'Simulateur de notes intégré', bad: false },
-            { text: 'Vie scolaire & messagerie complètes', bad: false },
-            { text: 'Open-source, chiffré, gratuit', bad: false },
-          ]} highlight />
-        </div>
-      </section>
-
-      {/* SECURITY */}
-      <section style={{ padding: '40px 20px', maxWidth: 980, margin: '0 auto' }}>
-        <div
-          className="window appeared"
-          style={{
-            backgroundColor: 'rgba(var(--border-color-0), 0.08)',
-            borderLeft: '4px solid rgb(var(--border-color-0))',
-          }}
-        >
-          <div className="window-content" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-            <IconShield size={32} style={{ flexShrink: 0, color: 'rgb(var(--border-color-0))' }} />
-            <div>
-              <h3 style={{ fontSize: 'var(--font-size-18)', fontWeight: 'var(--font-weight-semi-bold)', margin: '0 0 6px' }}>
-                Tes identifiants restent chez toi
-              </h3>
-              <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: 0, lineHeight: 1.5 }}>
-                Les tokens Pronote sont chiffrés en AES-256-GCM côté serveur, jamais transmis à un service tiers, et
-                ne quittent pas la machine sur laquelle tu héberges Pronote+. Tu peux auto-héberger l'app : aucun
-                serveur central ne voit tes données.
-              </p>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+            <div style={{ color: 'rgb(var(--pen))', marginBottom: 12 }}>
+              <IconShield size={26} />
             </div>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'var(--font-size-28, 2.8rem)',
+                fontWeight: 800,
+                letterSpacing: '-0.02em',
+                lineHeight: 1.1,
+                margin: 0,
+              }}
+            >
+              Ce qu’on fait de tes identifiants
+            </h2>
+          </div>
+          <div
+            style={{
+              flex: '2 1 480px',
+              minWidth: 0,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+              gap: '26px 36px',
+            }}
+          >
+            {trust.map((item) => (
+              <div key={item.title}>
+                <h3 style={{ fontSize: 'var(--font-size-16)', fontWeight: 750, margin: '0 0 6px', letterSpacing: '-0.01em' }}>
+                  {item.title}
+                </h3>
+                <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.6, margin: 0 }}>
+                  {item.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section style={{ padding: '60px 20px', maxWidth: 720, margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'var(--font-size-32)', fontWeight: 'var(--font-weight-extra-bold)', margin: '0 0 16px' }}>
-          Prêt à reprendre le contrôle de ta scolarité ?
-        </h2>
-        <p style={{ fontSize: 'var(--font-size-18)', color: 'rgb(var(--text-color-alt))', margin: '0 0 28px' }}>
-          30 secondes pour te connecter, et c'est parti.
-        </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => navigate('/login')} className="edp-btn" style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px' }}>
-            Se connecter à Pronote
-          </button>
-          <button onClick={tryDemo} className="edp-btn-ghost" style={{ fontSize: 'var(--font-size-18)', padding: '14px 32px', cursor: 'pointer' }}>
-            Essayer la démo
-          </button>
+      {/* CTA FINAL */}
+      <section style={{ ...container, paddingBottom: 'clamp(48px, 7vw, 84px)' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 24,
+            borderTop: '1px solid rgba(var(--border-color-contrast), 0.95)',
+            paddingTop: 36,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(2.4rem, 3.6vw, 3.4rem)',
+                fontWeight: 800,
+                letterSpacing: '-0.025em',
+                lineHeight: 1.08,
+                margin: '0 0 8px',
+              }}
+            >
+              Commence par la démo.
+            </h2>
+            <p style={{ fontSize: 'var(--font-size-15)', color: 'rgb(var(--text-color-alt))', margin: 0, lineHeight: 1.55 }}>
+              Trente secondes pour voir à quoi ça ressemble — connecte-toi quand tu es convaincu.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={tryDemo}
+              className="edp-btn"
+              style={{ fontSize: 'var(--font-size-16)', padding: '13px 26px' }}
+            >
+              Essayer la démo
+              <IconArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="edp-btn-ghost"
+              style={{ fontSize: 'var(--font-size-16)', padding: '13px 26px', cursor: 'pointer' }}
+            >
+              Se connecter avec Pronote
+            </button>
+          </div>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer
-        style={{
-          padding: '24px 20px',
-          borderTop: '1px solid rgb(var(--border-color-contrast))',
-          textAlign: 'center',
-          fontSize: 'var(--font-size-13)',
-          color: 'rgb(var(--text-color-alt))',
-        }}
-      >
-        <p style={{ margin: '0 0 4px' }}>
-          Pronote+ v0.3.2 — pensé pour les élèves
-        </p>
-        <p style={{ margin: 0 }}>
-          Non-affilié à Index Éducation / Pronote · Open-source · MIT
-        </p>
+      <footer style={{ borderTop: '1px solid rgba(var(--border-color-contrast), 0.95)' }}>
+        <div
+          style={{
+            ...container,
+            paddingTop: 26,
+            paddingBottom: 30,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px 28px',
+            fontSize: 'var(--font-size-13)',
+            color: 'rgb(var(--text-color-alt))',
+          }}
+        >
+          <div>
+            <p style={{ margin: '0 0 3px', fontWeight: 650, color: 'rgb(var(--text-color-main))' }}>
+              Pronote+ v0.3.2 — pensé pour les élèves
+            </p>
+            <p style={{ margin: 0 }}>
+              Non affilié à Index Éducation / Pronote · Open-source · Licence MIT
+            </p>
+          </div>
+          <nav aria-label="Pied de page" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={tryDemo}
+              style={{
+                minHeight: 44,
+                padding: '10px 12px',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: 'var(--font-size-14)',
+                fontWeight: 600,
+                color: 'rgb(var(--pen))',
+              }}
+            >
+              Démo
+            </button>
+            <Link
+              to="/login"
+              style={{
+                minHeight: 44,
+                padding: '10px 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                fontSize: 'var(--font-size-14)',
+                fontWeight: 600,
+                color: 'rgb(var(--pen))',
+                textDecoration: 'none',
+              }}
+            >
+              Se connecter
+            </Link>
+          </nav>
+        </div>
       </footer>
-    </div>
-  )
-}
-
-function DashboardMockup() {
-  return (
-    <div
-      className="lp-mockup animate-go-in"
-      style={{
-        maxWidth: 880,
-        margin: '0 auto',
-        background: 'rgb(var(--background-color-2))',
-        borderRadius: 16,
-        padding: 16,
-        boxShadow: 'var(--box-shadow-element)',
-        display: 'grid',
-        gridTemplateColumns: '1.2fr 1fr 1fr',
-        gridTemplateRows: 'auto auto',
-        gap: 12,
-        border: '1px solid rgb(var(--border-color-1))',
-      }}
-    >
-      <MockCard
-        style={{ gridRow: 'span 2' }}
-        title="Moyenne générale"
-        accent
-        big="14,6"
-        small="/20"
-        foot={<><span style={{ color: 'rgb(var(--color-good))' }}>+1,2 vs classe</span></>}
-      />
-      <MockCard title="Aujourd'hui" rows={[
-        { time: '08:00–09:00', label: 'Mathématiques', sub: 'Mme Dupont · B204' },
-        { time: '10:00–11:00', label: 'Français', sub: 'M. Martin · A101' },
-        { time: '14:00–15:00', label: 'Histoire', sub: 'Mme Leroy · C12' },
-      ]} />
-      <MockCard title="Prochains devoirs" rows={[
-        { label: 'DM de maths', sub: 'pour vendredi' },
-        { label: 'Lecture Français', sub: 'pour lundi' },
-        { label: 'Compte-rendu TP', sub: 'pour jeudi' },
-      ]} />
-      <MockCard title="Notes par matière" cols={['Matière', 'Moy.']} rows={[
-        { col1: 'Mathématiques', col2: '15,4' },
-        { col1: 'Français', col2: '13,8' },
-        { col1: 'Histoire', col2: '12,1' },
-        { col1: 'Anglais', col2: '16,2' },
-      ]} />
-    </div>
-  )
-}
-
-function MockCard({ title, big, small, foot, rows, cols, accent, style }) {
-  return (
-    <div
-      style={{
-        background: accent ? 'rgb(var(--border-color-0))' : 'rgb(var(--background-color-1))',
-        color: accent ? 'rgb(var(--text-color-main))' : undefined,
-        borderRadius: 12,
-        padding: 14,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        minWidth: 0,
-        ...style,
-      }}
-    >
-      <div style={{ fontSize: 'var(--font-size-12)', color: accent ? 'rgba(18, 14, 8, 0.6)' : 'rgb(var(--text-color-alt))', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'var(--font-weight-semi-bold)' }}>
-        {title}
-      </div>
-      {big && (
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, flex: 1, justifyContent: 'center', color: accent ? '#120e08' : undefined }}>
-          <span style={{ fontSize: '3.2rem', fontWeight: 'var(--font-weight-extra-bold)', lineHeight: 1 }}>{big}</span>
-          {small && <span style={{ fontSize: 'var(--font-size-18)', opacity: 0.7 }}>{small}</span>}
-        </div>
-      )}
-      {foot && (
-        <div style={{ fontSize: 'var(--font-size-12)', textAlign: 'center', marginTop: 'auto', color: accent ? 'rgba(18, 14, 8, 0.55)' : undefined }}>{foot}</div>
-      )}
-      {cols && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '4px 12px', fontSize: 'var(--font-size-12)' }}>
-          <span style={{ color: 'rgb(var(--text-color-alt))', fontWeight: 'var(--font-weight-semi-bold)' }}>{cols[0]}</span>
-          <span style={{ color: 'rgb(var(--text-color-alt))', fontWeight: 'var(--font-weight-semi-bold)', textAlign: 'right' }}>{cols[1]}</span>
-          {rows.map((r, i) => (
-            <div key={i} style={{ display: 'contents' }}>
-              <span style={{ paddingTop: 4 }}>{r.col1}</span>
-              <span style={{ paddingTop: 4, textAlign: 'right', fontWeight: 'var(--font-weight-extra-bold)' }}>{r.col2}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      {rows && !cols && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {rows.map((r, i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 1, paddingTop: 4, borderTop: i > 0 ? '1px solid rgb(var(--border-color-1))' : 'none' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 'var(--font-size-12)' }}>
-                <span style={{ fontWeight: 'var(--font-weight-semi-bold)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label || r.time}</span>
-                {r.time && <span style={{ color: 'rgb(var(--text-color-alt))' }}>{r.time}</span>}
-              </div>
-              {r.sub && <span style={{ fontSize: '11px', color: 'rgb(var(--text-color-alt))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</span>}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function ComparisonCard({ title, items, highlight }) {
-  return (
-    <div
-      className="window appeared"
-      style={{
-        backgroundColor: highlight ? 'rgba(var(--border-color-0), 0.12)' : undefined,
-      }}
-    >
-      <div className="window-header">
-        <h2>{title}</h2>
-      </div>
-      <div className="window-content">
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {items.map((item, i) => (
-            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 'var(--font-size-14)' }}>
-              <span style={{ color: item.bad ? 'rgb(var(--color-very-bad))' : 'rgb(var(--color-good))', fontWeight: 'bold' }}>
-                {item.bad ? '✕' : '✓'}
-              </span>
-              <span style={{ color: item.bad ? 'rgb(var(--text-color-alt))' : 'rgb(var(--text-color-main))' }}>
-                {item.text}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   )
 }

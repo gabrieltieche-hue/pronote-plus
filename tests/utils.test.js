@@ -78,6 +78,6 @@ test('vie scolaire duration and counters are stable', () => {
   ]
 
   assert.equal(totalUnjustifiedAbsences(absences), 1)
-  assert.equal(totalAbsenceMinutes(absences), 30)
+  assert.equal(totalAbsenceMinutes(absences), 90) // 30 min + 1 h (hoursMissed compte aussi)
   assert.equal(formatDurationMinutes(95), '1 h 35 min')
 })

@@ -1,14 +1,38 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { login } from '../services/api'
+import { login, COOKIE_SESSION } from '../services/api'
 import { useApp } from '../context/AppContext'
 import { Logo } from '../components/Logo'
-import { IconEye, IconEyeOff, IconShield, IconCalendar, IconChart, IconMail } from '../components/Icons'
+import {
+  IconEye, IconEyeOff, IconShield, IconCalendar, IconChart, IconMail,
+  IconUser, IconUsers, IconArrowLeft,
+} from '../components/Icons'
 import { UrlHelpButton, UrlHelpPopover } from '../components/UrlHelp'
 
+// Miroir client de l'allowlist serveur (C2) : retour immédiat pour
+// l'élève, le serveur reste l'autorité. Adresse Pronote directe en
+// HTTPS uniquement, hôtes index-education.net / pronote.toutemonannee.com.
+function pronoteUrlError(value) {
+  let parsed
+  try {
+    parsed = new URL(value)
+  } catch {
+    return "Cette adresse ne ressemble pas à une adresse Pronote directe (ex. https://monlycee.index-education.net/pronote)."
+  }
+  const hostname = parsed.hostname.toLowerCase().replace(/\.$/, '')
+  const allowedHost = hostname === 'index-education.net'
+    || hostname.endsWith('.index-education.net')
+    || hostname === 'pronote.toutemonannee.com'
+    || hostname.endsWith('.pronote.toutemonannee.com')
+  if (parsed.protocol !== 'https:' || !allowedHost || (parsed.port && parsed.port !== '443')) {
+    return "Cette adresse ne ressemble pas à une adresse Pronote directe. Utilise l'adresse de ton établissement en https://…index-education.net/pronote ou https://…pronote.toutemonannee.com (les adresses d'ENT ne sont pas acceptées ici)."
+  }
+  return ''
+}
+
 const KIND_LABELS = {
-  student: { label: 'Élève', icon: '🎒' },
-  parent: { label: 'Parent', icon: '👨‍👩‍👧' },
+  student: { label: 'Élève', icon: IconUser },
+  parent: { label: 'Parent', icon: IconUsers },
 }
 
 export default function Login() {
@@ -46,14 +70,17 @@ export default function Login() {
       setError('Tous les champs sont obligatoires.')
       return
     }
-    if (!/^https?:\/\//i.test(url.trim())) {
-      setError("L'URL doit commencer par https:// ou http://")
+    const urlError = pronoteUrlError(url.trim())
+    if (urlError) {
+      setError(urlError)
       return
     }
     setLoading(true)
     try {
       const data = await login(url.trim(), username.trim(), password, kind)
-      setToken(data.token)
+      // Le serveur ne renvoie plus de token : la session vit dans le
+      // cookie HttpOnly, on ne garde qu'un marqueur mémoire.
+      setToken(COOKIE_SESSION)
       setUser(data.user)
       if (rememberUrl) {
         try { localStorage.setItem('pronoteplus-last-url', url.trim()) } catch {}
@@ -73,178 +100,269 @@ export default function Login() {
       <div className="auth-layout">
         <section className="auth-showcase animate-go-in">
           <div className="auth-copy">
-            <Link to="/" style={{ textDecoration: 'none' }}>
+            <Link
+              to="/"
+              aria-label="Pronote+ — retour à l’accueil"
+              style={{ textDecoration: 'none', color: '#F5F1E6', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
+            >
               <Logo size={34} withText={true} />
             </Link>
-            <h1>Notes, EDT, devoirs — tout est là.</h1>
+            <h1>
+              Tout ton Pronote,
+              <br />
+              enfin <span style={{ color: 'rgb(var(--highlight))' }}>lisible</span>.
+            </h1>
             <p>
-              Connecte-toi avec tes identifiants Pronote. Ton interface, plus claire.
+              Connecte-toi avec tes identifiants Pronote habituels. Aucun compte Pronote+ à créer,
+              rien à installer.
             </p>
           </div>
 
-          <div className="auth-points">
+          <div className="auth-points" style={{ gridTemplateColumns: '1fr' }}>
             <FeaturePoint
-              icon={<IconChart size={18} />}
-              title="Moyennes & notes"
-              text="Toutes tes notes avec moyennes par matière."
+              icon={<IconChart size={20} />}
+              title="Moyennes et simulateur"
+              text="Tes moyennes par matière, coefficients compris — et la note qu’il te faut au prochain DS pour viser ton objectif."
             />
             <FeaturePoint
-              icon={<IconCalendar size={18} />}
-              title="Emploi du temps"
-              text="Ta semaine de cours synchronisée."
+              icon={<IconCalendar size={20} />}
+              title="Emploi du temps et devoirs"
+              text="Ta semaine de cours avec professeurs et salles, et le cahier de texte où tu coches ce qui est fait."
             />
             <FeaturePoint
-              icon={<IconMail size={18} />}
-              title="Messagerie"
-              text="Tes discussions Pronote, directement ici."
-            />
-            <FeaturePoint
-              icon={<IconShield size={18} />}
-              title="Sécurisé"
-              text="Mots de passe chiffrés, aucun stockage en clair."
+              icon={<IconMail size={20} />}
+              title="Messagerie et vie scolaire"
+              text="Tes discussions Pronote en lecture et en envoi, tes absences et retards au même endroit."
             />
           </div>
+
+          <p
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 10,
+              margin: 'auto 0 0',
+              paddingTop: 8,
+              fontSize: 'var(--font-size-13)',
+              lineHeight: 1.55,
+              color: 'rgba(245, 241, 230, 0.72)',
+            }}
+          >
+            <span style={{ color: 'rgb(var(--highlight))', flexShrink: 0, marginTop: 1 }}>
+              <IconShield size={17} />
+            </span>
+            <span>
+              Outil libre et non officiel, non affilié à Index Éducation. Ton mot de passe est
+              chiffré en AES-256-GCM, jamais stocké en clair.
+            </span>
+          </p>
         </section>
 
-        <div className="auth-card-wrap">
-          <div className="edp-card animate-go-in">
-            <h1 style={{ fontSize: 'var(--font-size-24)', textAlign: 'center', margin: '0 0 8px', fontWeight: 'var(--font-weight-extra-bold)' }}>
-              Connexion Pronote
-            </h1>
-            <p style={{ fontSize: 'var(--font-size-13)', textAlign: 'center', color: 'rgb(var(--text-color-alt))', margin: '0 0 20px' }}>
-              Connecte-toi avec ton compte élève ou parent.
-            </p>
+        <div
+          className="auth-card-wrap animate-go-in"
+          style={{ display: 'block', padding: 'clamp(24px, 3vw, 36px)', alignSelf: 'stretch' }}
+        >
+          <h1
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'var(--font-size-28, 2.8rem)',
+              fontWeight: 800,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.1,
+              margin: '0 0 8px',
+            }}
+          >
+            Connexion Pronote
+          </h1>
+          <p style={{ fontSize: 'var(--font-size-14)', color: 'rgb(var(--text-color-alt))', margin: '0 0 24px', lineHeight: 1.55 }}>
+            Avec ton compte élève ou parent, comme sur Pronote.
+          </p>
 
-            <div className="auth-kind-grid">
-              {Object.entries(KIND_LABELS).map(([key, info]) => (
+          <div className="auth-kind-grid" role="group" aria-label="Type de compte" style={{ marginBottom: 20 }}>
+            {Object.entries(KIND_LABELS).map(([key, info]) => {
+              const KindIcon = info.icon
+              return (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setKind(key)}
+                  aria-pressed={kind === key}
                   className={`auth-kind-btn ${kind === key ? 'is-active' : ''}`}
                 >
-                  <span className="auth-kind-emoji">{info.icon}</span>
+                  <KindIcon size={19} />
                   <span>{info.label}</span>
                 </button>
-              ))}
+              )
+            })}
+          </div>
+
+          {error && (
+            <div className="edp-alert error" role="alert" style={{ marginBottom: 16 }}>
+              {error}
             </div>
+          )}
 
-            {error && (
-              <div className="edp-alert error" style={{ marginBottom: 16 }}>
-                {error}
-              </div>
-            )}
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Field
+              id="login-url"
+              label="URL de l’établissement"
+              help={
+                <UrlHelpButton
+                  onShow={(e) => setHelpAnchor(e.currentTarget.getBoundingClientRect())}
+                />
+              }
+            >
+              <input
+                id="login-url"
+                ref={urlInputRef}
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://monlycee.index-education.net/pronote"
+                className="edp-input"
+                required
+                autoComplete="url"
+                inputMode="url"
+                spellCheck={false}
+              />
+              <p style={{ margin: '8px 0 0', fontSize: 'var(--font-size-13)', lineHeight: 1.5, color: 'rgb(var(--text-color-alt))' }}>
+                Utilise l'adresse directe de ton Pronote (en <strong>index-education.net</strong> ou <strong>pronote.toutemonannee.com</strong>).
+                Si ton lycée passe par un ENT (MonLycée.net, Éclat, ENT régional…), la connexion
+                directe ne marche pas encore ici : essaie d'abord la démo, on travaille dessus.
+              </p>
+            </Field>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Field
-                label="URL de l'établissement"
-                help={
-                  <UrlHelpButton
-                    onShow={(e) => setHelpAnchor(e.currentTarget.getBoundingClientRect())}
-                  />
-                }
-              >
+            <Field id="login-username" label="Identifiant">
+              <input
+                id="login-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Ton identifiant Pronote"
+                className="edp-input"
+                required
+                autoComplete="username"
+                spellCheck={false}
+              />
+            </Field>
+
+            <Field id="login-password" label="Mot de passe">
+              <div style={{ position: 'relative' }}>
                 <input
-                  ref={urlInputRef}
-                  type="url"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://monlycee.index-education.net/pronote"
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Ton mot de passe"
                   className="edp-input"
                   required
-                  autoComplete="url"
+                  autoComplete="current-password"
+                  style={{ paddingRight: 52 }}
                 />
-              </Field>
-
-              <Field label="Identifiant">
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Ton identifiant Pronote"
-                  className="edp-input"
-                  required
-                  autoComplete="username"
-                />
-              </Field>
-
-              <Field label="Mot de passe">
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Ton mot de passe"
-                    className="edp-input"
-                    required
-                    autoComplete="current-password"
-                    style={{ paddingRight: 44 }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    style={{
-                      position: 'absolute',
-                      right: 8,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      color: 'rgb(var(--text-color-alt))',
-                      padding: 4,
-                    }}
-                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                    tabIndex={-1}
-                  >
-                    {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-                  </button>
-                </div>
-              </Field>
-
-              <label className="auth-remember">
-                <input
-                  type="checkbox"
-                  checked={rememberUrl}
-                  onChange={(e) => {
-                    setRememberUrl(e.target.checked)
-                    updatePrefs({ rememberUrl: e.target.checked })
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    position: 'absolute',
+                    right: 2,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: 44,
+                    height: 44,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'none',
+                    border: 'none',
+                    borderRadius: 10,
+                    cursor: 'pointer',
+                    color: 'rgb(var(--text-color-alt))',
                   }}
-                />
-                <span>Se souvenir de l'URL uniquement</span>
-              </label>
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <IconEyeOff size={19} /> : <IconEye size={19} />}
+                </button>
+              </div>
+            </Field>
 
-              <button type="submit" disabled={loading} className="edp-btn" style={{ marginTop: 8, fontSize: 'var(--font-size-18)', padding: '12px 24px' }}>
-                {loading ? 'Connexion…' : 'Se connecter'}
-              </button>
-            </form>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '22px 0 14px' }}>
-              <span style={{ flex: 1, height: 1, background: 'rgb(var(--border-color-1))' }} />
-              <span style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))' }}>ou</span>
-              <span style={{ flex: 1, height: 1, background: 'rgb(var(--border-color-1))' }} />
-            </div>
+            <label className="auth-remember">
+              <input
+                type="checkbox"
+                checked={rememberUrl}
+                onChange={(e) => {
+                  setRememberUrl(e.target.checked)
+                  updatePrefs({ rememberUrl: e.target.checked })
+                }}
+              />
+              <span>Se souvenir de l’URL uniquement</span>
+            </label>
 
             <button
-              type="button"
-              onClick={() => { startDemo(); navigate('/app', { replace: true }) }}
-              className="edp-btn-ghost"
-              style={{ width: '100%', fontSize: 'var(--font-size-16)', padding: '12px 24px', cursor: 'pointer' }}
+              type="submit"
+              disabled={loading}
+              className="edp-btn"
+              style={{ width: '100%', fontSize: 'var(--font-size-16)', padding: '13px 24px' }}
             >
-              Essayer la démo — sans compte
+              {loading ? 'Connexion… (le serveur peut mettre ~1 min à se réveiller)' : 'Se connecter'}
             </button>
-            <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '10px 0 0', lineHeight: 1.5 }}>
-              Données fictives, aucun identifiant demandé.
-            </p>
+          </form>
 
-            <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '20px 0 0', lineHeight: 1.5 }}>
-              Ton mot de passe est chiffré et sécurisé. On ne le stocke jamais en clair.
-            </p>
-
-            <Link to="/" style={{ display: 'inline-block', marginTop: 20, fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', textDecoration: 'none' }}>
-              ← Retour à l'accueil
-            </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '24px 0 16px' }} aria-hidden="true">
+            <span style={{ flex: 1, height: 1, background: 'rgba(var(--border-color-contrast), 0.95)' }} />
+            <span style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', fontWeight: 600 }}>ou</span>
+            <span style={{ flex: 1, height: 1, background: 'rgba(var(--border-color-contrast), 0.95)' }} />
           </div>
+
+          <button
+            type="button"
+            onClick={() => { startDemo(); navigate('/app', { replace: true }) }}
+            className="edp-btn-ghost"
+            style={{ width: '100%', fontSize: 'var(--font-size-15)', padding: '12px 24px', cursor: 'pointer' }}
+          >
+            Essayer la démo — sans compte
+          </button>
+          <p style={{ fontSize: 'var(--font-size-12)', color: 'rgb(var(--text-color-alt))', textAlign: 'center', margin: '10px 0 0', lineHeight: 1.5 }}>
+            Données fictives, aucun identifiant demandé, rien n’est envoyé à Pronote.
+          </p>
+
+          <p
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
+              fontSize: 'var(--font-size-12)',
+              color: 'rgb(var(--text-color-alt))',
+              margin: '22px 0 0',
+              lineHeight: 1.55,
+            }}
+          >
+            <span style={{ color: 'rgb(var(--pen))', flexShrink: 0, marginTop: 1 }}>
+              <IconShield size={15} />
+            </span>
+            <span>
+              Ton mot de passe est chiffré en AES-256-GCM côté serveur et n’est jamais stocké en
+              clair. Seule l’URL peut être mémorisée, si tu coches la case ci-dessus.
+            </span>
+          </p>
+
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              minHeight: 44,
+              marginTop: 14,
+              fontSize: 'var(--font-size-14)',
+              fontWeight: 600,
+              color: 'rgb(var(--pen))',
+              textDecoration: 'none',
+            }}
+          >
+            <IconArrowLeft size={15} />
+            Retour à l’accueil
+          </Link>
         </div>
       </div>
 
@@ -260,19 +378,24 @@ export default function Login() {
 
 function FeaturePoint({ icon, title, text }) {
   return (
-    <div className="auth-point">
-      <div style={{ color: 'rgb(var(--border-color-0))', marginBottom: 10 }}>{icon}</div>
-      <strong>{title}</strong>
-      <span>{text}</span>
+    <div className="auth-point" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+      <div style={{ flexShrink: 0, marginTop: 1 }}>{icon}</div>
+      <div style={{ minWidth: 0 }}>
+        <strong style={{ display: 'block', marginBottom: 3 }}>{title}</strong>
+        <span style={{ display: 'block' }}>{text}</span>
+      </div>
     </div>
   )
 }
 
-function Field({ label, help, children }) {
+function Field({ id, label, help, children }) {
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <label style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', fontWeight: 'var(--font-weight-semi-bold)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
+        <label
+          htmlFor={id}
+          style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-main))', fontWeight: 700 }}
+        >
           {label}
         </label>
         {help}

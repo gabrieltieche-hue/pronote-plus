@@ -45,6 +45,7 @@ export function totalAbsenceMinutes(absences = []) {
   for (const a of absences) {
     if (typeof a.minutesMissed === 'number') total += a.minutesMissed
     else if (typeof a.minutes === 'number') total += a.minutes
+    else if (typeof a.hoursMissed === 'number') total += Math.round(a.hoursMissed * 60)
   }
   return total
 }

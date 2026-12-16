@@ -9,6 +9,7 @@ import Timetable from './pages/Timetable'
 import Homeworks from './pages/Homeworks'
 import VieScolaire from './pages/VieScolaire'
 import Messaging from './pages/Messaging'
+import Search from './pages/Search'
 import Settings from './pages/Settings'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ToastContainer } from './components/Toast'
@@ -36,6 +37,7 @@ function AppRoutes() {
       <Route path="/homeworks" element={<ProtectedRoute><Homeworks /></ProtectedRoute>} />
       <Route path="/vie-scolaire" element={<ProtectedRoute><VieScolaire /></ProtectedRoute>} />
       <Route path="/messaging" element={<ProtectedRoute><Messaging /></ProtectedRoute>} />
+      <Route path="/recherche" element={<ProtectedRoute><Search /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -66,26 +68,11 @@ function DemoBanner() {
     <div
       role="status"
       className="demo-banner"
-      style={{
-        position: 'fixed', left: '50%', bottom: 18, transform: 'translateX(-50%)',
-        zIndex: 200, display: 'flex', alignItems: 'center', gap: 12,
-        padding: '9px 10px 9px 18px', borderRadius: 99,
-        background: 'rgba(17, 20, 22, 0.92)', color: '#F6F8F9',
-        border: '1px solid rgba(201, 169, 110, 0.55)',
-        boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
-        fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap',
-        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-      }}
     >
       <span>Mode démo — données fictives</span>
       <button
         type="button"
         onClick={async () => { await logout(); navigate('/', { replace: true }) }}
-        style={{
-          border: 'none', cursor: 'pointer', borderRadius: 99,
-          padding: '6px 14px', fontSize: 13, fontWeight: 700,
-          background: 'linear-gradient(135deg, #C9A96E, #E8D5A8)', color: '#1c1710',
-        }}
       >
         Quitter la démo
       </button>

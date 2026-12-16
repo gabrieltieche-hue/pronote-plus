@@ -31,89 +31,91 @@
   --timing-function-spring-effect: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --radius-xs: 7px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
   --space-page: clamp(16px, 2.6vw, 36px);
-  --sidebar-w: 248px;
+  --sidebar-w: 240px;
 
   font-size: 0.625em;
 }
 
 html.dark {
-  --text-color-main: 240, 235, 226;
-  --text-color-main-reverse: 18, 16, 12;
-  --text-color-alt: 168, 158, 140;
-  --background-color-0: 16, 14, 12;
-  --background-color-1: 24, 22, 19;
-  --background-color-2: 32, 29, 25;
-  --background-color-3: 44, 40, 35;
-  --background-color-focus: 185, 155, 80, 0.18;
-  --background-color-header: 20, 18, 15;
-  --border-color-0: 185, 155, 80;
-  --border-color-1: 201, 169, 110;
-  --border-color-contrast: 55, 50, 42;
-  --box-shadow-window: 0 24px 64px -20px rgba(0, 0, 0, 0.65);
-  --box-shadow-element: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-  --box-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.32);
-  --background-color-selection: 185, 155, 80;
-  --accent-glow: 185, 155, 80;
-
-  --color-very-good: 132, 185, 130;
-  --color-very-good-bg: 132, 185, 130, 0.14;
-  --color-good: 142, 178, 138;
-  --color-good-bg: 142, 178, 138, 0.12;
-  --color-average: 201, 169, 110;
-  --color-average-bg: 201, 169, 110, 0.16;
-  --color-bad: 198, 138, 88;
-  --color-bad-bg: 198, 138, 88, 0.14;
-  --color-very-bad: 195, 100, 90;
-  --color-very-bad-bg: 195, 100, 90, 0.14;
-
+  --text-color-main: 238, 240, 245;
+  --text-color-main-reverse: 16, 22, 36;
+  --text-color-alt: 163, 172, 188;
+  --background-color-0: 12, 16, 25;
+  --background-color-1: 18, 24, 37;
+  --background-color-2: 24, 31, 46;
+  --background-color-3: 33, 42, 60;
+  --background-color-focus: 96, 140, 255, 0.16;
+  --background-color-header: 18, 24, 37;
+  --border-color-0: 130, 168, 255;
+  --border-color-1: 96, 140, 255;
+  --border-color-contrast: 46, 56, 76;
+  --box-shadow-window: 0 24px 64px -24px rgba(0, 0, 0, 0.7);
+  --box-shadow-element: 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+  --box-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --background-color-selection: 255, 214, 64;
+  --accent-glow: 96, 140, 255;
+  --pen: 130, 168, 255;
+  --pen-strong: 96, 140, 255;
+  --highlight: 255, 214, 64;
+  --ink: 10, 14, 24;
+  --color-very-good: 74, 201, 138;
+  --color-very-good-bg: 74, 201, 138, 0.14;
+  --color-good: 110, 190, 130;
+  --color-good-bg: 110, 190, 130, 0.12;
+  --color-average: 240, 196, 90;
+  --color-average-bg: 240, 196, 90, 0.15;
+  --color-bad: 240, 160, 90;
+  --color-bad-bg: 240, 160, 90, 0.14;
+  --color-very-bad: 248, 120, 110;
+  --color-very-bad-bg: 248, 120, 110, 0.15;
   --scrollbar-track: 255, 255, 255, 0.04;
-  --scrollbar-thumb: 65, 58, 48;
-  --scrollbar-thumb-hover: 90, 82, 68;
-
+  --scrollbar-thumb: 52, 64, 86;
+  --scrollbar-thumb-hover: 74, 90, 118;
   color-scheme: dark;
 }
 
 html.light {
-  --text-color-main: 30, 26, 20;
-  --text-color-main-reverse: 255, 253, 248;
-  --text-color-alt: 120, 108, 88;
-  --background-color-0: 252, 249, 243;
-  --background-color-1: 255, 254, 250;
-  --background-color-2: 255, 254, 252;
-  --background-color-3: 244, 240, 232;
-  --background-color-focus: 165, 135, 60, 0.10;
-  --background-color-header: 255, 254, 250;
-  --border-color-0: 165, 135, 60;
-  --border-color-1: 145, 118, 50;
-  --border-color-contrast: 225, 218, 205;
-  --box-shadow-window: 0 24px 60px -28px rgba(80, 65, 35, 0.18);
-  --box-shadow-element: 0 12px 28px -14px rgba(80, 65, 35, 0.12);
-  --box-shadow-soft: 0 1px 3px rgba(80, 65, 35, 0.05);
-  --background-color-selection: 165, 135, 60;
-  --accent-glow: 195, 170, 120;
-
-  --color-very-good: 75, 140, 72;
-  --color-very-good-bg: 75, 140, 72, 0.10;
-  --color-good: 90, 135, 88;
-  --color-good-bg: 90, 135, 88, 0.10;
-  --color-average: 165, 135, 60;
-  --color-average-bg: 165, 135, 60, 0.14;
-  --color-bad: 170, 110, 55;
-  --color-bad-bg: 170, 110, 55, 0.12;
-  --color-very-bad: 175, 70, 60;
-  --color-very-bad-bg: 175, 70, 60, 0.10;
-
-  --scrollbar-track: 30, 26, 20, 0.04;
-  --scrollbar-thumb: 200, 192, 178;
-  --scrollbar-thumb-hover: 165, 155, 138;
-
+  --text-color-main: 22, 29, 42;
+  --text-color-main-reverse: 255, 253, 247;
+  --text-color-alt: 88, 97, 112;
+  --background-color-0: 249, 246, 238;
+  --background-color-1: 255, 253, 247;
+  --background-color-2: 255, 253, 247;
+  --background-color-3: 240, 236, 224;
+  --background-color-focus: 29, 78, 200, 0.10;
+  --background-color-header: 255, 253, 247;
+  --border-color-0: 29, 78, 200;
+  --border-color-1: 22, 60, 160;
+  --border-color-contrast: 224, 218, 200;
+  --box-shadow-window: 0 24px 60px -30px rgba(22, 29, 42, 0.25);
+  --box-shadow-element: 0 10px 28px -16px rgba(22, 29, 42, 0.22);
+  --box-shadow-soft: 0 1px 2px rgba(22, 29, 42, 0.06);
+  --background-color-selection: 255, 214, 64;
+  --accent-glow: 29, 78, 200;
+  --pen: 29, 78, 200;
+  --pen-strong: 22, 60, 160;
+  --highlight: 255, 214, 64;
+  --ink: 17, 24, 39;
+  --color-very-good: 18, 122, 70;
+  --color-very-good-bg: 18, 122, 70, 0.10;
+  --color-good: 42, 140, 80;
+  --color-good-bg: 42, 140, 80, 0.10;
+  --color-average: 166, 110, 8;
+  --color-average-bg: 240, 196, 90, 0.22;
+  --color-bad: 190, 100, 20;
+  --color-bad-bg: 240, 160, 90, 0.18;
+  --color-very-bad: 192, 48, 40;
+  --color-very-bad-bg: 220, 80, 70, 0.12;
+  --scrollbar-track: 22, 29, 42, 0.04;
+  --scrollbar-thumb: 198, 192, 172;
+  --scrollbar-thumb-hover: 168, 160, 138;
   color-scheme: light;
 }
 
@@ -131,10 +133,6 @@ html, body, #root {
 body {
   color: rgb(var(--text-color-main));
   background-color: rgb(var(--background-color-0));
-  background-image:
-    radial-gradient(70rem 40rem at 100% -10%, rgba(var(--accent-glow), 0.08), transparent 60%),
-    radial-gradient(60rem 40rem at -10% 110%, rgba(var(--accent-glow), 0.04), transparent 60%);
-  background-attachment: fixed;
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-regular);
   font-family: var(--font-family);

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '../components/Header'
 import { Window, WindowHeader, WindowContent } from '../components/Window'
-import { PageShell, PageHeader, SectionIntro } from '../components/PageShell'
+import { PageShell, PageHeader } from '../components/PageShell'
 import { ToggleSwitch } from '../components/ToggleSwitch'
 import { LoadingBlock } from '../components/Loading'
 import { ErrorDisplay } from '../components/ErrorDisplay'
@@ -54,11 +54,7 @@ export default function Settings() {
     <PageShell>
       <Header onRefresh={refetch} lastSync={lastSync} loading={loading} />
 
-      <PageHeader
-        title="Paramètres"
-        description="Pilote l’affichage, la confidentialité et la façon dont Pronote+ te présente l’information au quotidien."
-        meta={<span className="section-eyebrow">Préférences</span>}
-      />
+      <PageHeader title="Paramètres" />
 
       {error && !loading && (
         <Window>
@@ -79,17 +75,11 @@ export default function Settings() {
                 {loading && !user && <LoadingBlock lines={4} />}
                 {user && (
                   <>
-                    <SectionIntro
-                      eyebrow="Compte Pronote"
-                      title={user.name || 'Compte connecté'}
-                      description="Vérifie rapidement l’établissement, la classe et le type de profil utilisé pour la synchronisation."
-                      align="start"
-                    />
                     <div className="settings-summary">
                       <Row label="Nom" value={user.name} />
                       <Row label="Classe" value={user.class} />
                       <Row label="Établissement" value={user.establishment} />
-                      <Row label="Type de compte" value={user.kind} />
+                      <Row label="Type de compte" value={user.kind === 'parent' ? 'Parent' : 'Élève'} />
                     </div>
                   </>
                 )}
@@ -101,12 +91,6 @@ export default function Settings() {
                 <h2><IconSettings size={18} /> Apparence</h2>
               </WindowHeader>
               <WindowContent>
-                <SectionIntro
-                  eyebrow="Lisibilité"
-                  title="Un rendu stable sur toutes les sessions"
-                  description="Choisis le thème et réduis les animations si tu préfères une interface plus calme."
-                  align="start"
-                />
                 <div style={{ display: 'flex', gap: 6, padding: 4, background: 'rgb(var(--background-color-1))', borderRadius: 12, marginTop: 16, flexWrap: 'wrap' }}>
                   {[
                     { value: 'system', label: 'Système', icon: <IconSettings size={14} /> },
@@ -116,6 +100,7 @@ export default function Settings() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={themePref === opt.value}
                       onClick={() => setTheme(opt.value)}
                       className={themePref === opt.value ? 'edp-btn' : 'edp-btn-ghost'}
                       style={{ flex: '1 1 140px' }}
@@ -129,7 +114,7 @@ export default function Settings() {
                 <div style={{ marginTop: 12 }}>
                   <ToggleSwitch
                     label="Réduire les animations"
-                    description="Désactive les transitions et limite les mouvements décoratifs."
+                    description="Transitions et animations coupées."
                     checked={!!prefs.reduceMotion}
                     onChange={(v) => updatePref('reduceMotion', v)}
                   />
@@ -142,33 +127,28 @@ export default function Settings() {
                 <h2><IconSchool size={18} /> Notes & moyennes</h2>
               </WindowHeader>
               <WindowContent>
-                <SectionIntro
-                  eyebrow="Analyse"
-                  title="Affiche seulement ce qui aide à décider"
-                  description="Régle les indicateurs présents dans le tableau de bord et la comparaison avec la classe."
-                  align="start"
-                />
                 <ToggleSwitch
                   label="Afficher la moyenne générale"
-                  description="Met en avant la synthèse de période en haut du tableau de bord."
+                  description="Sur l’accueil et la page Notes."
                   checked={prefs.showOverallAverage !== false}
                   onChange={(v) => updatePref('showOverallAverage', v)}
                 />
                 <ToggleSwitch
                   label="Afficher la moyenne de classe"
-                  description="Conserve la comparaison avec les autres élèves quand elle est disponible."
+                  description="Quand Pronote la communique."
                   checked={prefs.showClassAverage !== false}
                   onChange={(v) => updatePref('showClassAverage', v)}
                 />
                 <ToggleSwitch
                   label="Normaliser les notes sur /20"
-                  description="Facilite la lecture quand les devoirs utilisent des barèmes différents."
+                  description="Les notes sur /10, /5… sont ramenées sur /20."
                   checked={prefs.normalizeGrades !== false}
                   onChange={(v) => updatePref('normalizeGrades', v)}
                 />
                 <div style={{ marginTop: 16 }}>
-                  <Label>Période par défaut</Label>
+                  <Label htmlFor="default-period">Période par défaut</Label>
                   <select
+                    id="default-period"
                     value={prefs.defaultPeriod || 'current'}
                     onChange={(e) => updatePref('defaultPeriod', e.target.value)}
                     className="edp-input"
@@ -189,21 +169,15 @@ export default function Settings() {
                 <h2><IconShield size={18} /> Confidentialité</h2>
               </WindowHeader>
               <WindowContent>
-                <SectionIntro
-                  eyebrow="Session"
-                  title="Maîtrise ce qui reste sur l’appareil"
-                  description="Le navigateur garde seulement les préférences locales et le token de session."
-                  align="start"
-                />
                 <ToggleSwitch
                   label="Se souvenir de l'URL Pronote"
-                  description="Pré-remplit le champ d’établissement à la prochaine connexion."
+                  description="L’adresse de ton Pronote est pré-remplie à la connexion."
                   checked={prefs.rememberUrl !== false}
                   onChange={(v) => updatePref('rememberUrl', v)}
                 />
                 <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.6, margin: '14px 0 0' }}>
-                  Le mot de passe Pronote n’est jamais conservé en clair. Il est chiffré côté serveur et sert uniquement
-                  à relancer les synchronisations pendant ta session.
+                  Le mot de passe Pronote n’est jamais conservé en clair : il est chiffré côté serveur et ne sert
+                  qu’à synchroniser tes données pendant la session.
                 </p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
                   <button type="button" className="edp-btn-ghost" onClick={handleReset}>
@@ -211,7 +185,7 @@ export default function Settings() {
                   </button>
                   <button
                     type="button"
-                    className="edp-btn-danger"
+                    className="edp-btn edp-btn-danger"
                     onClick={async () => { await logout(); navigate('/', { replace: true }) }}
                   >
                     Se déconnecter
@@ -225,17 +199,14 @@ export default function Settings() {
                 <h2><IconInfo size={18} /> À propos</h2>
               </WindowHeader>
               <WindowContent>
-                <SectionIntro
-                  eyebrow="Produit"
-                  title="Pronote+ v0.3.2"
-                  description="Une interface non-officielle pensée pour consulter Pronote avec une meilleure lisibilité."
-                  align="start"
-                />
                 <div className="settings-summary">
-                  <Row label="Positionnement" value="Open-source, sans publicité" />
-                  <Row label="Affiliation" value="Aucune affiliation avec Index Éducation" />
-                  <Row label="Licence" value="MIT" />
+                  <Row label="Version" value="0.3.2" />
+                  <Row label="Licence" value="MIT (open-source)" />
+                  <Row label="Affiliation" value="Aucune avec Index Éducation" />
                 </div>
+                <p style={{ fontSize: 'var(--font-size-13)', color: 'rgb(var(--text-color-alt))', lineHeight: 1.6, margin: '14px 0 0' }}>
+                  Interface non officielle : les données viennent de ton compte Pronote.
+                </p>
               </WindowContent>
             </Window>
           </div>
@@ -254,9 +225,9 @@ function Row({ label, value }) {
   )
 }
 
-function Label({ children }) {
+function Label({ children, htmlFor }) {
   return (
-    <label style={{
+    <label htmlFor={htmlFor} style={{
       display: 'block',
       fontSize: 'var(--font-size-13)',
       color: 'rgb(var(--text-color-alt))',

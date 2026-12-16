@@ -10,22 +10,18 @@ export function Logo({ size = 32, withText = true }) {
         aria-label="Pronote+"
         style={{ flexShrink: 0, borderRadius: size * 0.22 }}
       >
-        <defs>
-          <linearGradient id={`pp-grad-${size}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#C9A96E" />
-            <stop offset="100%" stopColor="#E8D5A8" />
-          </linearGradient>
-        </defs>
-        <rect width="100" height="100" rx="22" fill={`url(#pp-grad-${size})`} />
+        
+        <rect width="100" height="100" rx="22" fill="#111827" />
         <text
-          x="50"
-          y={50 + fs * 0.36}
+          x="43"
+          y="68"
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
-          fontSize={fs}
+          fontFamily="Bricolage Grotesque, system-ui, sans-serif"
+          fontSize="54"
           fontWeight="800"
-          fill="#120e08"
-        >P+</text>
+          fill="#F5F1E6"
+        >P</text>
+        <circle cx="74" cy="30" r="9" fill="#FFD640" />
       </svg>
       {withText && (
         <span style={{ fontSize: 'var(--font-size-20)', fontWeight: 'var(--font-weight-semi-bold)' }}>

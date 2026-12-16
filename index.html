@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#E4E4FF" id="theme-color-meta" />
+  <meta name="theme-color" content="#F9F6EE" id="theme-color-meta" />
   <meta name="color-scheme" content="dark light" />
 
   <title>Pronote+ — Ta vie scolaire, augmentée.</title>
@@ -15,7 +15,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Pronote+ — Ta vie scolaire, augmentée." />
@@ -23,30 +23,16 @@
   <meta property="og:locale" content="fr_FR" />
   <meta name="twitter:card" content="summary" />
 
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('pronoteplus-theme');
-        if (t !== 'dark' && t !== 'light') {
-          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.classList.add(t);
-        var meta = document.getElementById('theme-color-meta');
-        if (meta) meta.setAttribute('content', t === 'dark' ? '#181829' : '#E4E4FF');
-      } catch (e) {
-        document.documentElement.classList.add('light');
-      }
-    })();
-  </script>
+  <script src="/boot.js"></script>
 
   <style>
     html, body { margin: 0; padding: 0; height: 100%; }
-    body { background: #181829; }
+    body { background: #0C1019; }
     .light body { background: #FCF9F3; }
     #splash {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; align-items: center; justify-content: center;
-      background: #181829;
+      background: #0C1019;
       transition: opacity 0.4s ease;
     }
     .light #splash { background: #FCF9F3; }
@@ -59,35 +45,19 @@
       0%, 100% { transform: scale(1); opacity: 0.95; }
       50% { transform: scale(1.06); opacity: 1; }
     }
-    .light #splash svg { filter: drop-shadow(0 0 12px rgba(185, 155, 80, 0.5)); }
-    #splash svg { filter: drop-shadow(0 0 12px rgba(185, 155, 80, 0.4)); }
+    .light #splash svg { filter: drop-shadow(0 8px 20px rgba(17,24,39,0.25)); }
+    #splash svg { filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5)); }
   </style>
 </head>
 <body>
   <div id="splash" aria-hidden="true">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Pronote+">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#C9A96E"/>
-          <stop offset="100%" stop-color="#E8D5A8"/>
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" rx="22" fill="url(#g)"/>
-      <text x="50" y="68" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="800" fill="#120e08">P+</text>
+      
+      <rect width="100" height="100" rx="22" fill="#111827"/>
+      <text x="43" y="68" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="800" fill="#F5F1E6">P</text><circle cx="74" cy="30" r="9" fill="#FFD640"/>
     </svg>
   </div>
   <div id="root"></div>
-  <script>
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        var s = document.getElementById('splash');
-        if (s) {
-          s.classList.add('fade-out');
-          setTimeout(function () { s.remove(); }, 500);
-        }
-      }, 200);
-    });
-  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

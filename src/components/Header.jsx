@@ -21,7 +21,8 @@ export function Header({ onRefresh, lastSync, loading, title, subtitle, welcome,
   const userMenuRef = useRef(null)
   const compact = minimal || !title
   const establishment = subtitle || user?.establishment || user?.school || 'COLLEGE DU MONT SAINT JEAN'
-  const greeting = welcome || (user?.name ? `Salut ${getFirstName(user.name)} 👋` : 'Salut Gabriel 👋')
+  const greeting = welcome || null
+  const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
     if (!userMenuOpen) return
@@ -67,7 +68,7 @@ export function Header({ onRefresh, lastSync, loading, title, subtitle, welcome,
               <p className="app-header-establishment"><strong>{establishment}</strong></p>
             </div>
             <div className="app-header-center" aria-hidden="true">
-              <span className="app-header-welcome-text">{greeting}</span>
+              <span className={greeting ? "app-header-welcome-text" : "app-header-date"}>{greeting || todayLabel}</span>
             </div>
             {tools}
           </div>
