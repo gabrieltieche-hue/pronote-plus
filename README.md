@@ -1,5 +1,23 @@
 # Pronote+
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/gabrieltieche-hue/pronote-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrieltieche-hue/pronote-plus/actions/workflows/ci.yml)
+
+**Pronote+ is a free, open-source alternative interface for Pronote** — the
+school platform used daily by millions of students, parents and teachers in
+France. Built on [Pawnote](https://github.com/LiterateInk/Pawnote), it connects
+to your real Pronote account and adds a modern view of grades, averages,
+timetables and homework, plus a "what grade do I need on the next test?"
+simulator. No ads, no extra account, no tracking.
+
+Maintained solo by [Gabriel Tieche](https://github.com/gabrieltieche-hue) since
+June 2026. Because it handles real school credentials, security is a first-class
+concern: AES-256-GCM credential encryption, signed JWT sessions, rate limiting,
+Helmet/CSP and SSRF guards — see [SECURITY.md](SECURITY.md). Contributions
+welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 > L'interface augmentée de Pronote, libre et open-source.
 
 Pronote+ se connecte à **ton vrai compte Pronote** (via la librairie [Pawnote](https://github.com/LiterateInk/Pawnote)) et te donne une vue moderne de tes notes, moyennes, emploi du temps et devoirs — sans pub, sans compte Pronote+ à créer, sans rien payer.
